@@ -9,9 +9,9 @@ declaration: >-
 # members).  
 contributions:
   - uid: u7490752
-    contribution: 100
-  - uid:
-    contribution:
+    contribution: 33
+  - uid: u7442650
+    contribution: 33
   - uid:
     contribution:
 
@@ -20,7 +20,7 @@ contributions:
 signatures:
   - name: Felix O'Brien
     uid: u7490752
-  - name:
-    uid:
+  - name: Pratham Roy
+    uid: u7442650
   - name:
     uid:
