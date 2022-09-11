@@ -1,5 +1,9 @@
 package comp1140.ass2;
 
+import gittest.A;
+
+import java.util.*;
+
 public class CatanDiceExtra {
 
     /**
@@ -16,8 +20,124 @@ public class CatanDiceExtra {
      * a board state, false otherwise.
      */
     public static boolean isBoardStateWellFormed(String boardState) {
-        // FIXME: Task 3
-	return false;
+        int lastSplit = 0;
+        ArrayList<String> splits = new ArrayList<>();
+        for(int i = 0; i< boardState.length(); i++){
+            if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
+                splits.add(boardState.substring(lastSplit, i));
+                lastSplit = i;
+            }else if(i == boardState.length()-1){
+                splits.add(boardState.substring(lastSplit, i+1));
+            }
+        }
+        System.out.println(splits);
+        //Check that bordState has 5 sections
+        if(splits.size() != 5) return false;
+        //Check Turn
+        if(! checkTurn(splits.get(0))) return false;
+        System.out.println("Turn is not false");
+        //Check Player W BoardState
+        if(! checkPlayerBoardState(splits.get(1))) return false;
+        System.out.println("Player W State is not false");
+        //Check Player X BoardState
+        if(! checkPlayerBoardState(splits.get(2))) return false;
+        System.out.println("Player X is not false");
+        //Check Player W comes before Player X
+        if(splits.get(1).charAt(0) != 'W' || splits.get(2).charAt(0) != 'X' ) return false;
+        //Check Player W Score
+        if(! checkScore(splits.get(3))) return false;
+        //Check Player X Score
+        if(! checkScore(splits.get(4))) return false;
+        //Check Player W and Player X both don't have the longest road / army
+        if(splits.get(3).contains("R") && splits.get(4).contains("R") || splits.get(3).contains("A") && splits.get(4).contains("A")) return false;
+        System.out.println("Score is not false");
+        return true;
+    }
+    public static boolean checkTurn(String turn){
+        if(turn.charAt(0) != 'W' && turn.charAt(0) != 'X') return false;
+
+        int diceNum = Integer.parseInt(turn.charAt(1)+"");
+        if(diceNum != 0 && ( diceNum < 3 || diceNum > 6)) return false;
+
+        int rollsDone = Integer.parseInt(turn.charAt(2)+"");
+        if(rollsDone <0 || rollsDone > 3 || (rollsDone <1 && diceNum >0)) return false;
+
+        String resources = turn.substring(3);
+        if(resources.length() == 0) return true;
+        if(resources.length() >6) return false;
+
+        char[] letters = new char[]{'b', 'g', 'l', 'm', 'o', 'w'};
+        for(int i = 0; i < resources.length(); i++){
+            char letter = resources.charAt(i);
+            if(letter != 'b' && letter != 'g' && letter != 'l' && letter != 'm' && letter != 'm' && letter != 'o' && letter != 'w'){
+                return false;
+            }
+        }
+        for(int i =0; i < letters.length-1; i++){
+            if(!checkAlphaOrder(letters[i], Arrays.copyOfRange(letters,i+1, letters.length-1), resources)) return false;
+        }
+        return true;
+    }
+    public static boolean checkPlayerBoardState(String boardState){
+        char[] letters = new char[]{'C', 'J', 'K', 'R', 'S', 'T'};
+        //Check Alphabetical Order
+        if(boardState.charAt(0) != 'W' && boardState.charAt(0) != 'X') return false;
+        for(int i =0; i < letters.length-1; i++){
+            if(!checkAlphaOrder(letters[i], Arrays.copyOfRange(letters,i+1, letters.length-1), boardState)) return false;
+        }
+        for(int i = 1; i< boardState.length(); i++){
+            char c = boardState.charAt(i);
+            if(c == 'C'){
+                int castleLoc = Integer.parseInt(boardState.charAt(i+1)+"");
+                if(castleLoc < 0 || castleLoc > 3) return false;
+
+                i++;
+            }else if(c == 'J' || c == 'K'){
+                if(!Character.isDigit(boardState.charAt(i+1)) || !Character.isDigit(boardState.charAt(i+2))) return false;
+                int knightLoc = 10* Integer.parseInt(boardState.charAt(i+1)+"") + Integer.parseInt(boardState.charAt(i+2)+"");
+                if(knightLoc <0 || knightLoc >19) return false;
+
+            }else if(c == 'R'){
+                if(i+4 >= boardState.length() || i +3 >= boardState.length() || i+2 >= boardState.length() || i+1 >= boardState.length()) return false;
+                try{
+                    int from = 10* Integer.parseInt(String.valueOf(boardState.charAt(i+1))) + Integer.parseInt(String.valueOf(boardState.charAt(i+2)));
+                    int destination = 10* Integer.parseInt(String.valueOf(boardState.charAt(i+3))) + Integer.parseInt(String.valueOf(boardState.charAt(i+4)));
+                    if(destination <= from) return false;
+                    if(from > 53 || destination > 53) return false;
+                }catch (NumberFormatException e){
+                    return false;
+                }
+            }else if(c == 'S' || c == 'T'){
+                if(!Character.isDigit(boardState.charAt(i+1)) || !Character.isDigit(boardState.charAt(i+2))) return false;
+                int loc = 10 * Integer.parseInt(String.valueOf(boardState.charAt(i+1))) + Integer.parseInt(String.valueOf(boardState.charAt(i+2)));
+                if(loc < 0 || loc > 53) return false;
+            }else if(Character.isLetter(c)){
+                return false;
+            }
+        }
+        return true;
+    }
+    public static boolean checkScore(String score){
+        char player = score.charAt(0);
+        if(score.length() >= 6) return false;
+        if(player != 'W' && player != 'X') return false;
+        if(!Character.isDigit(score.charAt(1)) || !Character.isDigit(score.charAt(2))) return false;
+        if(10*Integer.parseInt(String.valueOf(score.charAt(1))) + Integer.parseInt(String.valueOf(score.charAt(2))) > 11) return false;
+        if(score.length() == 4){
+            if(score.charAt(3) != 'R' && score.charAt(3) != 'A') return false;
+        }else if(score.length() == 5){
+            if(score.charAt(3) != 'R' || score.charAt(4) != 'A') return false;
+        }
+        return true;
+    }
+    public static boolean checkAlphaOrder(char c, char[] letters, String boardState){
+        if(boardState.indexOf(c) < 0) return true;
+        for(char l : letters){
+            if(boardState.contains(l+"")){
+                if(boardState.indexOf(l) < boardState.indexOf(c)) return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -34,8 +154,64 @@ public class CatanDiceExtra {
      * a player action, false otherwise.
      */
     public static boolean isActionWellFormed(String action) {
-        // FIXME: Task 4
-	    return false;
+        char[] letters = new char[]{'b', 'g', 'l', 'm', 'o', 'w'};
+        if(action.startsWith("keep")){
+            String resources = action.substring(4);
+            //Check for invalid resources
+            for(char c : resources.toCharArray()){
+                if(c != 'b' && c != 'g' &&c != 'l' &&c != 'm' &&c != 'o' &&c != 'w') return false;
+            }
+            //Check for alpha order
+            for(int i =0; i < letters.length-1; i++){
+                if(!checkAlphaOrder(letters[i], Arrays.copyOfRange(letters,i+1, letters.length-1), resources)) return false;
+            }
+
+        }else if (action.startsWith("build")){
+            String location = action.substring(5);
+            //Contains J
+            if(action.contains("J")) return false;
+            //Check valid building
+            if(location.charAt(0) != 'C' && location.charAt(0) != 'J' && location.charAt(0) != 'K' && location.charAt(0) != 'R' && location.charAt(0) != 'S' && location.charAt(0) != 'T') return false;
+            char c = location.charAt(0);
+            //Is not followed by a number
+            for(int i = 1; i <location.length(); i++){
+                if(!Character.isDigit(location.charAt(i))) return false;
+            }
+            //Check road indexes
+            if(c == 'R'){
+                if(location.length() <5) return false;
+                int from = 10* Integer.parseInt(String.valueOf(location.charAt(1))) + Integer.parseInt(String.valueOf(location.charAt(2)));
+                int destination = 10* Integer.parseInt(String.valueOf(location.charAt(3))) + Integer.parseInt(String.valueOf(location.charAt(4)));
+                if(destination <= from) return false;
+                if(from > 53 || destination > 53) return false;
+            }else if(c == 'S' || c == 'T'){
+                if(location.length() < 3) return false;
+                int loc = 10* Integer.parseInt(String.valueOf(location.charAt(1))) + Integer.parseInt(String.valueOf(location.charAt(2)));
+                if(loc < 0 || loc > 53) return false;
+            }
+        }else if(action.startsWith("trade")){
+            String resources = action.substring(5);
+            if(resources.contains("m")) return false;
+            //Check not invalid resource
+            for(char c : resources.toCharArray()){
+                if(c != 'b' && c != 'g' && c != 'l' && c != 'm' && c != 'o' && c != 'w') return false;
+            }
+            //Check for alpha order
+            for(int i =0; i < resources.length()-1; i++){
+                if(resources.charAt(i) > resources.charAt(i+1)) return false;
+            }
+        }else if(action.startsWith("swap")){
+            String resources = action.substring(4);
+            if(resources.length() != 2) return false;
+            //Check that resources are actually valid
+            for(char c : resources.toCharArray()){
+                if(c != 'b' && c != 'g' && c != 'l' && c != 'm' && c != 'o' && c != 'w') return false;
+            }
+            if(resources.charAt(0) == resources.charAt(1)) return false;
+        }else{
+            return false;
+        }
+	    return true;
     }
 
     /**
@@ -48,8 +224,26 @@ public class CatanDiceExtra {
      * 'b', 'l', 'w', 'g', 'o', 'm'.
      */
     public static String rollDice(int numOfDice) {
-        // FIXME: Task 5
-        return "";
+        Map<Character, Integer> resources = new LinkedHashMap<>(){{
+            put('b', 0);
+            put('g', 0);
+            put('l', 0);
+            put('m', 0);
+            put('o', 0);
+            put('w', 0);
+        }};
+        Random r = new Random();
+        for(int i = 0; i < numOfDice; i++){
+            int resource = r.nextInt(6);
+            resources.put((Character) resources.keySet().toArray()[resource], resources.get(resources.keySet().toArray()[resource])+1);
+        }
+        StringBuilder sb = new StringBuilder();
+        for(char c : resources.keySet()){
+            for(int i = 0; i < resources.get(c); i++){
+                sb.append(c);
+            }
+        }
+        return sb.toString();
     }
 
     /**
