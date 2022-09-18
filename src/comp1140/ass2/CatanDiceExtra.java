@@ -406,9 +406,9 @@ public class CatanDiceExtra {
                 adjVertices.add(v);
             }
         }
-        System.out.println(cur);
-        System.out.println(edgesUsed);
-        System.out.println(adjVertices);
+//        System.out.println(cur);
+//        System.out.println(edgesUsed);
+//        System.out.println(adjVertices);
 
         if (adjVertices.size() == 0) {
             return edgesUsed.size();
@@ -421,12 +421,6 @@ public class CatanDiceExtra {
             }
             return max;
         }
-    }
-
-    public static void main(String[] args) {
-        int[] output = longestRoad("W41bglloWC1C2J08J15J17K02K02R0315R0929R3338T08T30T42XC0J04K00K01K02K03R1245S07S29T00W10X09RA");
-        System.out.println(output[0]);
-        System.out.println(output[1]);
     }
 
     /**
