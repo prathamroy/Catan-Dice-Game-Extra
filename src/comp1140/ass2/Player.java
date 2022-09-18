@@ -2,9 +2,7 @@ package comp1140.ass2;
 
 import gittest.A;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.LinkedHashMap;
+import java.util.*;
 
 public class Player {
     private Character name;
@@ -16,6 +14,14 @@ public class Player {
     Player(String playerState){
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
+        resources = new LinkedHashMap<>();
+    }
+    Player(String playerState, String turn){
+        name = playerState.charAt(0);
+        buildings = stringToBuildings(playerState.substring(1));
+        resources = stringToResources(turn.substring(3));
+
+
     }
     Player(String name, int points){
 
@@ -54,12 +60,23 @@ public class Player {
     }
 
     public int getLongestRoad(){
-        int currentLongest = 0;
+       return 0;
+    }
+
+    public LinkedHashMap<Character, Integer> getResources(){
+        return resources;
+    }
+
+    public ArrayList<Building> getBuildings() {
+        return buildings;
+    }
+
+    public boolean hasRoadToPoint(int point){
         for(Building b : buildings){
             if(b.getType() != Building.BuildingType.ROAD) continue;
-
+            if(b.getLocation() == point || b.getDestination() == point) return true;
         }
-        return 0;
+        return false;
     }
 
     public int getArmy(){
@@ -106,5 +123,60 @@ public class Player {
         return newBuildings;
     }
 
+    public LinkedHashMap<Character, Integer> stringToResources(String resourceString){
+        Map<Character, Integer> resourceMap = new LinkedHashMap<>();
+        for(char c : resourceString.toCharArray()){
+            if(resourceMap.containsKey(c)){
+                resourceMap.put(c, resourceMap.get(c)+1);
+            }else{
+                resourceMap.put(c, 1);
+            }
+        }
+        return (LinkedHashMap<Character, Integer>) resourceMap;
+    }
+
+    public String printBuildings(){
+        StringBuilder sb = new StringBuilder();
+        for(Building b : buildings){
+            switch (b.getType()){
+                case CASTLE -> sb.append('C');
+                case KNIGHT -> sb.append('K');
+                case CITY -> sb.append('T');
+                case ROAD -> sb.append('R');
+                case UKNIGHT -> sb.append('J');
+                case SETTLEMENT -> sb.append('S');
+            }
+            if(b.getLocation() <10){
+                sb.append(0);
+                sb.append(b.getLocation());
+            }else{
+                sb.append(b.getLocation());
+            }
+            if(b.getType() == Building.BuildingType.ROAD && b.getDestination() <10){
+                sb.append(0);
+                sb.append(b.getDestination());
+            }else if(b.getType() == Building.BuildingType.ROAD){
+                sb.append(b.getDestination());
+            }
+        }
+        return sb.toString();
+    }
+
+    public boolean hasBuilding(Building.BuildingType type, int location){
+        for(Building b : buildings){
+            if(b.getType() == type && b.getLocation() == location){
+                return true;
+            }
+        }
+        return false;
+    }
+    public boolean hasBuilding(Building.BuildingType type, int location, int destination){
+        for(Building b : buildings){
+            if(b.getType() == type && b.getLocation() == location && b.getDestination() == destination){
+                return true;
+            }
+        }
+        return false;
+    }
 
 }

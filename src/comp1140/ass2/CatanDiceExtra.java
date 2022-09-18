@@ -1,6 +1,7 @@
 package comp1140.ass2;
 
 import gittest.A;
+import gittest.B;
 
 import java.util.*;
 
@@ -168,7 +169,6 @@ public class CatanDiceExtra {
             }
 
         }else if (action.startsWith("build")){
-            ArrayList<Integer> settlements = new ArrayList<>();
             String location = action.substring(5);
             //Contains J
             if(action.contains("J")) return false;
@@ -267,23 +267,18 @@ public class CatanDiceExtra {
      * @return true iff the action is executable, false otherwise.
      */
     public static boolean isActionValid(String boardState, String action) {
-        // FIXME: Task 7
         //Action isn't well formed
         if(!isActionWellFormed(action)) return false;
         char player = boardState.charAt(0);
         ArrayList<String> splits = splitBoardState(boardState);
         String playerResources = splits.get(0).substring(3);
         String playerState = (player == 'W') ? splits.get(1) : splits.get(2);
+        Player p = new Player (playerState, splits.get(0));
         String enemyState = (player == 'W') ? splits.get(2) : splits.get(1);
+        Player e = new Player (enemyState);
         boolean isSetup = (splits.get(0).charAt(1) == '0');
-        Map<Character, Integer> resourceMap = new HashMap<>();
-        for(char c : playerResources.toCharArray()){
-            if(resourceMap.containsKey(c)){
-                resourceMap.put(c, resourceMap.get(c)+1);
-            }else{
-                resourceMap.put(c, 1);
-            }
-        }
+        Map<Character, Integer> resourceMap = p.getResources();
+
         if(action.startsWith("keep")){
             //[Dice Rolled] is not less than 3
             if(Integer.parseInt(String.valueOf(splits.get(0).charAt(2))) >= 3) return false;
@@ -316,33 +311,37 @@ public class CatanDiceExtra {
                     int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
                     //Not a valid road
                     if(destination - loc <= 0 || destination - loc >6) return false;
-                    for(int road : enemyRoads){
+                    if(isSetup){
+                        for(int road : enemyRoads){
                         //Roads too close in setup
-                        if(isSetup){
                             if(Math.abs(road - loc) < 5 || Math.abs(road - destination) < 5) return false;
                         }
-
-                    }
-                    if(!isSetup){
+                    }else{
                         //Not enough resources
                         if(resourceMap.getOrDefault('b', 0) < 1 || resourceMap.getOrDefault('l', 0) < 1) return false;
                         //No previous path to location
                         if (!roads.contains(loc) && !roads.contains(destination)) return false;
-                        //Doesn't own settlement and not upgradable to city
-                        if((settlements.contains(loc)
-                                && !playerState.contains("S" + building.charAt(1) + building.charAt(2))
-                                && !playerState.contains("T" + + building.charAt(1) + building.charAt(2)) && roads.contains(loc))
-                        ) return false;
-                        if((settlements.contains(destination)
-                                && !playerState.contains("S" + building.charAt(3) + building.charAt(4))
-                                && !playerState.contains("T" + + building.charAt(3) + building.charAt(4)) && roads.contains(destination))
-                        ) return false;
+                        //Doesn't own settlement or city and not building around
+                        if(settlements.contains(loc)
+                                && !p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)
+                                && !p.hasBuilding(Building.BuildingType.CITY, loc)
+                                && !p.hasRoadToPoint(destination))
+                         return false;
+                        if(settlements.contains(destination)
+                                && !p.hasBuilding(Building.BuildingType.SETTLEMENT, destination)
+                                && !p.hasBuilding(Building.BuildingType.CITY, destination)
+                                && !p.hasRoadToPoint(loc))
+                            return false;
+
                     }
-
-
                     break;
                 case 'S':
+                    //Not a settlement position
+                    if(!settlements.contains(loc)) return false;
                     break;
+                case 'T':
+                    //Need a settlement ot build a city
+                    if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
             }
         }else if(action.startsWith("trade")){
             if(!resourceMap.containsKey('m')) return false;
@@ -355,7 +354,6 @@ public class CatanDiceExtra {
             String swapResources = action.substring(4);
             if(swapResources.length() <= 1) return false;
         }
-
         return true;
     }
     public static ArrayList<Integer> stateToRoads(String playerState){

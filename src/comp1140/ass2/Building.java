@@ -17,6 +17,14 @@ public class Building {
         this.destination = destination;
     }
 
+    public int getLocation() {
+        return location;
+    }
+
+    public int getDestination() {
+        return destination;
+    }
+
     /**
      *
      * @return the BuildingType of this building.
