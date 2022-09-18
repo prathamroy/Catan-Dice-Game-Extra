@@ -53,30 +53,50 @@ public class Player {
 
     }
 
+    public int getLongestRoad(){
+        int currentLongest = 0;
+        for(Building b : buildings){
+            if(b.getType() != Building.BuildingType.ROAD) continue;
+
+        }
+        return 0;
+    }
+
+    public int getArmy(){
+        int armySize = 0;
+        for(Building b : buildings){
+            if(b.getType() == Building.BuildingType.KNIGHT || b.getType() == Building.BuildingType.UKNIGHT) armySize++;
+        }
+        return armySize;
+    }
 
     public ArrayList<Building> stringToBuildings(String buildingList){
         ArrayList<Building> newBuildings = new ArrayList<>();
         for(int i = 0; i< buildingList.length(); i++){
             Building b;
             char c = buildingList.charAt(i);
-            int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
             if(c == 'C'){
                 int loc = Integer.parseInt(String.valueOf(buildingList.charAt(i+1)));
                  b = new Building(Building.BuildingType.CASTLE, loc);
                 i++;
             }else if (c == 'J') {
-                 b = new Building(Building.BuildingType.UKNIGHT, from);
+                int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
+                b = new Building(Building.BuildingType.UKNIGHT, from);
                  i+=2;
             }else if(c == 'K'){
-                 b = new Building(Building.BuildingType.KNIGHT, from);
+                int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
+                b = new Building(Building.BuildingType.KNIGHT, from);
                  i+=2;
             } else if(c == 'R'){
+                int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
                 int destination = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+3))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+4)));
                 b = new Building(Building.BuildingType.ROAD, from, destination);
                 i+=2;
             }else if(c == 'S'){
+                int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
                 b = new Building(Building.BuildingType.SETTLEMENT, from);
             }else if(c == 'T'){
+                int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
                 b = new Building(Building.BuildingType.CITY, from);
             }else{
                 continue;

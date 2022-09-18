@@ -400,8 +400,11 @@ public class CatanDiceExtra {
      * @return array of army sizes, one per player.
      */
     public static int[] largestArmy(String boardState) {
-        // FIXME: Task 8b
-        return null;
+        ArrayList<String> splits = splitBoardState(boardState);
+        Player w = new Player(splits.get(1));
+        Player x = new Player(splits.get(2));
+
+        return new int[]{w.getArmy(), x.getArmy()};
     }
 
     /**
