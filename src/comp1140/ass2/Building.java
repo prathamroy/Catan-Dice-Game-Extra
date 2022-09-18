@@ -1,12 +1,20 @@
 package comp1140.ass2;
 
 public class Building {
-    public enum BuildingType {ROAD, SETTLEMENT, CITY, KNIGHT};
+    public enum BuildingType {CASTLE, ROAD, SETTLEMENT, CITY, KNIGHT, UKNIGHT};
     private BuildingType type;
-    private String location;
+    private int location;
+    private int destination;
     private String colour;
 
-    Building(BuildingType type, String location, String colour){
+    Building(BuildingType type, int location){
+        this.type = type;
+        this.location = location;
+    }
+    Building(BuildingType type, int location, int destination){
+        this.type = type;
+        this.location = location;
+        this.destination = destination;
     }
 
     /**
@@ -14,6 +22,6 @@ public class Building {
      * @return the BuildingType of this building.
      */
     public BuildingType getType() {
-        return BuildingType.CITY;
+        return this.type;
     }
 }

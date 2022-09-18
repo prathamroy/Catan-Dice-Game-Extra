@@ -20,28 +20,16 @@ public class CatanDiceExtra {
      * a board state, false otherwise.
      */
     public static boolean isBoardStateWellFormed(String boardState) {
-        int lastSplit = 0;
-        ArrayList<String> splits = new ArrayList<>();
-        for(int i = 0; i< boardState.length(); i++){
-            if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
-                splits.add(boardState.substring(lastSplit, i));
-                lastSplit = i;
-            }else if(i == boardState.length()-1){
-                splits.add(boardState.substring(lastSplit, i+1));
-            }
-        }
+        ArrayList<String> splits = splitBoardState(boardState);
         System.out.println(splits);
-        //Check that bordState has 5 sections
+        //Check that boardState has 5 sections
         if(splits.size() != 5) return false;
         //Check Turn
         if(! checkTurn(splits.get(0))) return false;
-        System.out.println("Turn is not false");
         //Check Player W BoardState
         if(! checkPlayerBoardState(splits.get(1))) return false;
-        System.out.println("Player W State is not false");
         //Check Player X BoardState
         if(! checkPlayerBoardState(splits.get(2))) return false;
-        System.out.println("Player X is not false");
         //Check Player W comes before Player X
         if(splits.get(1).charAt(0) != 'W' || splits.get(2).charAt(0) != 'X' ) return false;
         //Check Player W Score
@@ -50,7 +38,6 @@ public class CatanDiceExtra {
         if(! checkScore(splits.get(4))) return false;
         //Check Player W and Player X both don't have the longest road / army
         if(splits.get(3).contains("R") && splits.get(4).contains("R") || splits.get(3).contains("A") && splits.get(4).contains("A")) return false;
-        System.out.println("Score is not false");
         return true;
     }
     public static boolean checkTurn(String turn){
@@ -140,6 +127,19 @@ public class CatanDiceExtra {
         return true;
     }
 
+    public static ArrayList<String> splitBoardState(String boardState){
+        int lastSplit = 0;
+        ArrayList<String> splits = new ArrayList<>();
+        for(int i = 0; i< boardState.length(); i++){
+            if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
+                splits.add(boardState.substring(lastSplit, i));
+                lastSplit = i;
+            }else if(i == boardState.length()-1){
+                splits.add(boardState.substring(lastSplit, i+1));
+            }
+        }
+        return splits;
+    }
     /**
      * Check if the string encoding of a player action is well-formed.
      * Note that this does not mean checking if the action is valid
@@ -154,6 +154,7 @@ public class CatanDiceExtra {
      * a player action, false otherwise.
      */
     public static boolean isActionWellFormed(String action) {
+
         char[] letters = new char[]{'b', 'g', 'l', 'm', 'o', 'w'};
         if(action.startsWith("keep")){
             String resources = action.substring(4);
@@ -167,6 +168,7 @@ public class CatanDiceExtra {
             }
 
         }else if (action.startsWith("build")){
+            ArrayList<Integer> settlements = new ArrayList<>();
             String location = action.substring(5);
             //Contains J
             if(action.contains("J")) return false;
@@ -224,26 +226,8 @@ public class CatanDiceExtra {
      * 'b', 'l', 'w', 'g', 'o', 'm'.
      */
     public static String rollDice(int numOfDice) {
-        Map<Character, Integer> resources = new LinkedHashMap<>(){{
-            put('b', 0);
-            put('g', 0);
-            put('l', 0);
-            put('m', 0);
-            put('o', 0);
-            put('w', 0);
-        }};
-        Random r = new Random();
-        for(int i = 0; i < numOfDice; i++){
-            int resource = r.nextInt(6);
-            resources.put((Character) resources.keySet().toArray()[resource], resources.get(resources.keySet().toArray()[resource])+1);
-        }
-        StringBuilder sb = new StringBuilder();
-        for(char c : resources.keySet()){
-            for(int i = 0; i < resources.get(c); i++){
-                sb.append(c);
-            }
-        }
-        return sb.toString();
+        Dice d = new Dice(0,  numOfDice);
+        return d.rollResources();
     }
 
     /**
@@ -284,7 +268,108 @@ public class CatanDiceExtra {
      */
     public static boolean isActionValid(String boardState, String action) {
         // FIXME: Task 7
-        return false;
+        //Action isn't well formed
+        if(!isActionWellFormed(action)) return false;
+        char player = boardState.charAt(0);
+        ArrayList<String> splits = splitBoardState(boardState);
+        String playerResources = splits.get(0).substring(3);
+        String playerState = (player == 'W') ? splits.get(1) : splits.get(2);
+        String enemyState = (player == 'W') ? splits.get(2) : splits.get(1);
+        boolean isSetup = (splits.get(0).charAt(1) == '0');
+        Map<Character, Integer> resourceMap = new HashMap<>();
+        for(char c : playerResources.toCharArray()){
+            if(resourceMap.containsKey(c)){
+                resourceMap.put(c, resourceMap.get(c)+1);
+            }else{
+                resourceMap.put(c, 1);
+            }
+        }
+        if(action.startsWith("keep")){
+            //[Dice Rolled] is not less than 3
+            if(Integer.parseInt(String.valueOf(splits.get(0).charAt(2))) >= 3) return false;
+            //Get resources in action
+            String actionResources = action.substring(4);
+            for(char c : actionResources.toCharArray()){
+                if(!resourceMap.containsKey(c)) return false;
+                if(resourceMap.get(c) <= 0) return false;
+                resourceMap.put(c, resourceMap.get(c)-1);
+            }
+        }else if(action.startsWith("build")){
+            String building = action.substring(5);
+            if(building.length() <= 2) return false;
+            char type = building.charAt(0);
+            if(playerState.length() == 1 && type != 'R') return false;
+            //Check building hasn't been built by player
+            if(playerState.substring(1).contains(building)) return false;
+            //Check building hasn't been a built by enemy
+            if(enemyState.substring(1).contains(building)) return false;
+            ArrayList<Integer> roads = stateToRoads(playerState);
+            ArrayList<Integer> enemyRoads = stateToRoads(enemyState);
+            int loc =  10 * Integer.parseInt(String.valueOf(building.charAt(1))) + Integer.parseInt(String.valueOf(building.charAt(2)));
+            ArrayList<Integer> settlements = new ArrayList<>(Arrays.asList(0, 1, 2, 7, 8, 9, 10, 16,17,18,19,20,33,34,35,36,37,43,44,45,46,51,52,53));
+            switch (type){
+                case 'C':
+                    if(isSetup) return false;
+                    if(!roads.contains(loc)) return false;
+                    break;
+                case 'R':
+                    int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
+                    //Not a valid road
+                    if(destination - loc <= 0 || destination - loc >6) return false;
+                    for(int road : enemyRoads){
+                        //Roads too close in setup
+                        if(isSetup){
+                            if(Math.abs(road - loc) < 5 || Math.abs(road - destination) < 5) return false;
+                        }
+
+                    }
+                    if(!isSetup){
+                        //Not enough resources
+                        if(resourceMap.getOrDefault('b', 0) < 1 || resourceMap.getOrDefault('l', 0) < 1) return false;
+                        //No previous path to location
+                        if (!roads.contains(loc) && !roads.contains(destination)) return false;
+                        //Doesn't own settlement and not upgradable to city
+                        if((settlements.contains(loc)
+                                && !playerState.contains("S" + building.charAt(1) + building.charAt(2))
+                                && !playerState.contains("T" + + building.charAt(1) + building.charAt(2)) && roads.contains(loc))
+                        ) return false;
+                        if((settlements.contains(destination)
+                                && !playerState.contains("S" + building.charAt(3) + building.charAt(4))
+                                && !playerState.contains("T" + + building.charAt(3) + building.charAt(4)) && roads.contains(destination))
+                        ) return false;
+                    }
+
+
+                    break;
+                case 'S':
+                    break;
+            }
+        }else if(action.startsWith("trade")){
+            if(!resourceMap.containsKey('m')) return false;
+            String actionResources = action.substring(5);
+            int money = resourceMap.get('m');
+            if(actionResources.contains("m")) return false;
+            if(actionResources.length() > 2 * money) return false;
+        }else if(action.startsWith("swap")){
+            if(!playerState.contains("J")) return false;
+            String swapResources = action.substring(4);
+            if(swapResources.length() <= 1) return false;
+        }
+
+        return true;
+    }
+    public static ArrayList<Integer> stateToRoads(String playerState){
+        ArrayList<Integer> roads = new ArrayList<>();
+        for(int i = 1; i< playerState.length(); i++){
+            char c = playerState.charAt(i);
+            if(c == 'R'){
+                int from = 10* Integer.parseInt(String.valueOf(playerState.charAt(i+1))) + Integer.parseInt(String.valueOf(playerState.charAt(i+2)));
+                int destination = 10* Integer.parseInt(String.valueOf(playerState.charAt(i+3))) + Integer.parseInt(String.valueOf(playerState.charAt(i+4)));
+                roads.add(from);
+                roads.add(destination);
+            }
+        }
+        return roads;
     }
 
     /**

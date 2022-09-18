@@ -1,13 +1,23 @@
 package comp1140.ass2;
 
+import gittest.A;
+
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
 
 public class Player {
-    private String name;
-    private int points;
+    private Character name;
+    private int points = 0;
+    private LinkedHashMap<Character, Integer> resources;
     private ArrayList<Building> buildings;
+    private int longestRoad = 0;
 
-    Player(String playerName){
+    Player(String playerState){
+        name = playerState.charAt(0);
+        buildings = stringToBuildings(playerState.substring(1));
+    }
+    Player(String name, int points){
 
     }
 
@@ -41,6 +51,39 @@ public class Player {
      */
     public void addPoints(int points){
 
+    }
+
+
+    public ArrayList<Building> stringToBuildings(String buildingList){
+        ArrayList<Building> newBuildings = new ArrayList<>();
+        for(int i = 0; i< buildingList.length(); i++){
+            Building b;
+            char c = buildingList.charAt(i);
+            int from = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+1))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+2)));
+            if(c == 'C'){
+                int loc = Integer.parseInt(String.valueOf(buildingList.charAt(i+1)));
+                 b = new Building(Building.BuildingType.CASTLE, loc);
+                i++;
+            }else if (c == 'J') {
+                 b = new Building(Building.BuildingType.UKNIGHT, from);
+                 i+=2;
+            }else if(c == 'K'){
+                 b = new Building(Building.BuildingType.KNIGHT, from);
+                 i+=2;
+            } else if(c == 'R'){
+                int destination = 10* Integer.parseInt(String.valueOf(buildingList.charAt(i+3))) + Integer.parseInt(String.valueOf(buildingList.charAt(i+4)));
+                b = new Building(Building.BuildingType.ROAD, from, destination);
+                i+=2;
+            }else if(c == 'S'){
+                b = new Building(Building.BuildingType.SETTLEMENT, from);
+            }else if(c == 'T'){
+                b = new Building(Building.BuildingType.CITY, from);
+            }else{
+                continue;
+            }
+            newBuildings.add(b);
+        }
+        return newBuildings;
     }
 
 
