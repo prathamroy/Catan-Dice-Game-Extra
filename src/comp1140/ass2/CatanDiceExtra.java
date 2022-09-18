@@ -360,6 +360,7 @@ public class CatanDiceExtra {
     }
     public static ArrayList<Integer> stateToRoads(String playerState){
         ArrayList<Integer> roads = new ArrayList<>();
+
         for(int i = 1; i< playerState.length(); i++){
             char c = playerState.charAt(i);
             if(c == 'R'){
@@ -372,11 +373,67 @@ public class CatanDiceExtra {
         return roads;
     }
 
+    public static HashMap<String, ArrayList<String>> stateToAdjMap(String playerState){
+        HashMap<String, ArrayList<String>> adjMap = new HashMap<String, ArrayList<String>>();
+
+        for(int i = 1; i< playerState.length(); i++){
+            char c = playerState.charAt(i);
+            if (c == 'R') {
+                String node1 = playerState.substring(i+1, i+3);
+                String node2 = playerState.substring(i+3, i+5);
+                ArrayList<String> node1Adj = new ArrayList<>();
+                if (adjMap.get(node1) != null) {
+                    node1Adj = adjMap.get(node1);
+                }
+                node1Adj.add(node2);
+                adjMap.put(node1, node1Adj);
+
+                ArrayList<String> node2Adj = new ArrayList<>();
+                if (adjMap.get(node2) != null) {
+                    node2Adj = adjMap.get(node2);
+                }
+                node2Adj.add(node1);
+                adjMap.put(node2, node2Adj);
+            }
+        }
+        return adjMap;
+    }
+    public static int longestHelper(String cur, ArrayList<ArrayList<String>> edgesUsed, HashMap<String, ArrayList<String>> adjMap) {
+        ArrayList<String> adjVertices = new ArrayList<>();
+        for (int i = 0; i < adjMap.get(cur).size(); i++) {
+            String v = adjMap.get(cur).get(i);
+            if (!(edgesUsed.contains(new ArrayList<>(Arrays.asList(cur, v)))) && !(edgesUsed.contains(new ArrayList<>(Arrays.asList(v, cur))))) {
+                adjVertices.add(v);
+            }
+        }
+        System.out.println(cur);
+        System.out.println(edgesUsed);
+        System.out.println(adjVertices);
+
+        if (adjVertices.size() == 0) {
+            return edgesUsed.size();
+        } else {
+            int max = 0;
+            for (String v : adjVertices) {
+                ArrayList<ArrayList<String>> newEdgesUsed = (ArrayList<ArrayList<String>>) edgesUsed.clone();
+                newEdgesUsed.add(new ArrayList<>(Arrays.asList(cur, v)));
+                max = Math.max(max, longestHelper(v, newEdgesUsed, adjMap));
+            }
+            return max;
+        }
+    }
+
+    public static void main(String[] args) {
+        int[] output = longestRoad("W41bglloWC1C2J08J15J17K02K02R0315R0929R3338T08T30T42XC0J04K00K01K02K03R1245S07S29T00W10X09RA");
+        System.out.println(output[0]);
+        System.out.println(output[1]);
+    }
+
     /**
      * Return an integer array containing the length of the longest contiguous
      * road owned by each player.
      * For example : given [Board State] =
-     * "W61bgglwwWJ05K01K02R0105R0205R0206R0509R0610R0913R1015S02S09S10XK12R2026R2632R3137R3237R3742S37W07RAX01"
+     * "W61bgglwwWJ05K01K02R020R01055R0206R0509R0610R0913R1015S02S09S10XK12R2026R2632R3137R3237R3742S37W07RAX01"
      * - Player 'W' has the longest road length of 6
      * - Player 'X' has the longest road length of 4
      * - The method should return {6, 4}
@@ -384,8 +441,20 @@ public class CatanDiceExtra {
      * @return array of contiguous road lengths, one per player.
      */
     public static int[] longestRoad(String boardState) {
-        // FIXME: Task 8a
-        return null;
+        ArrayList<String> splits = splitBoardState(boardState);
+        int[] output = new int[2];
+        for (int i = 0; i < 2; i++) {
+            System.out.println(boardState);
+            System.out.println(splits.get(i+1));
+            HashMap<String, ArrayList<String>> adjMap = stateToAdjMap(splits.get(i+1));
+            int max = 0;
+            for (String v : adjMap.keySet()) {
+                max = Math.max(max, longestHelper(v, new ArrayList<>(), adjMap));
+            }
+            output[i] = max;
+        }
+
+        return output;
     }
 
     /**
