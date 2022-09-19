@@ -23,8 +23,8 @@ class:
 # I wish to submit the following methods as entirely my own (remove this if
 # you want to just submit classes):
 method:
-   - isActionWellFormed()
-   - largestArmy()
+   - isActionValid() https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/CatanDiceExtra.java#L254-344
+   - largestArmy() https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/CatanDiceExtra.java#L435-438
 
 # sign *your* name and uid here
 name: Felix O'Brien
