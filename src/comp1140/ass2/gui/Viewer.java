@@ -1,5 +1,6 @@
 package comp1140.ass2.gui;
 
+
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -10,6 +11,11 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
+import javafx.scene.shape.Polygon;
+import java.awt.*;
+import java.util.ArrayList;
+
+
 
 public class Viewer extends Application {
 
@@ -28,9 +34,48 @@ public class Viewer extends Application {
      * @param boardState The string representation of the board state.
      */
     void displayState(String boardState) {
-        // FIXME Task 6: implement the state viewer
-    }
+        class Hexagon extends Polygon {
+            double startX, startY;
+            private static final double HEX_HEIGHT = 100;
+            private static final double HEX_WIDTH = (int) (HEX_HEIGHT * Math.sqrt(3) / 2);
 
+            Hexagon(double startX, double startY) {
+                this.startX = startX;
+                this.startY = startY;
+                this.setLayoutX(startX);
+                this.setLayoutY(startY);
+                this.addHexagonPoints();
+            }
+            private void addHexagonPoints() {
+                double sideLength = HEX_HEIGHT * 3 / 5;
+                double bearing = 0;
+                for (int i = 0; i < 3; i++) {
+                    double x = Math.cos(Math.PI / 18 * bearing) * sideLength;
+                    double y = Math.sin(Math.PI / 18 * bearing) * sideLength;
+                    this.getPoints().add(x);
+                    this.getPoints().add(y);
+                    bearing += 6;
+                }
+            }
+        }
+            ArrayList<Hexagon> tGrid = new ArrayList<>();
+            for (int i = 0;i< 3; i++){
+                for (int j = 0; j < i + 3; j++) {
+                    tGrid.add(new Hexagon(i, j));
+                }
+            }
+            for (int l = 0;l< 3; l++){
+                for (int m = 4; m >= 0+l; m+=-1) {
+                    tGrid.add(new Hexagon(l, m));
+                }
+            }
+            for (int n = 0; n <=23; n++){
+                tGrid.get(n).setRotate(72);
+            }
+            for (int k = 0; k<=23; k++){
+                root.getChildren().add(tGrid.get(k));
+            }
+        }
     /**
      * Create a basic text field for input and a refresh button.
      */
@@ -57,7 +102,6 @@ public class Viewer extends Application {
         Scene scene = new Scene(root, VIEWER_WIDTH, VIEWER_HEIGHT);
 
         root.getChildren().add(controls);
-
         makeControls();
 
         primaryStage.setScene(scene);
