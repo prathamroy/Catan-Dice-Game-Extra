@@ -48,6 +48,6 @@ public class Dice {
      * @param numDice
      */
     public void setNumDice(int numDice) {
-
+        numOfDice = numDice;
     }
 }

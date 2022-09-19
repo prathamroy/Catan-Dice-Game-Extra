@@ -20,11 +20,6 @@ public class Player {
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = stringToResources(turn.substring(3));
-
-
-    }
-    Player(String name, int points){
-
     }
 
     /**
@@ -69,6 +64,14 @@ public class Player {
 
     public ArrayList<Building> getBuildings() {
         return buildings;
+    }
+
+    public ArrayList<Building> getBuildingsOfType(Building.BuildingType type){
+        ArrayList<Building> holder = new ArrayList<>();
+        for(Building b : buildings){
+            if(b.getType() == type) holder.add(b);
+        }
+        return holder;
     }
 
     public boolean hasRoadToPoint(int point){
@@ -161,7 +164,12 @@ public class Player {
         }
         return sb.toString();
     }
-
+    public boolean hasBuilding(Building.BuildingType type){
+        for(Building b : buildings){
+            if(b.getType() == type) return true;
+        }
+        return false;
+    }
     public boolean hasBuilding(Building.BuildingType type, int location){
         for(Building b : buildings){
             if(b.getType() == type && b.getLocation() == location){
