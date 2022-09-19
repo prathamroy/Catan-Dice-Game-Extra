@@ -22,7 +22,6 @@ public class CatanDiceExtra {
      */
     public static boolean isBoardStateWellFormed(String boardState) {
         ArrayList<String> splits = splitBoardState(boardState);
-        System.out.println(splits);
         //Check that boardState has 5 sections
         if(splits.size() != 5) return false;
         //Check Turn
@@ -269,19 +268,19 @@ public class CatanDiceExtra {
     public static boolean isActionValid(String boardState, String action) {
         //Action isn't well formed
         if(!isActionWellFormed(action)) return false;
+        GameState gameState = new GameState(boardState);
         char player = boardState.charAt(0);
         ArrayList<String> splits = splitBoardState(boardState);
-        String playerResources = splits.get(0).substring(3);
         String playerState = (player == 'W') ? splits.get(1) : splits.get(2);
-        Player p = new Player (playerState, splits.get(0));
+        Player p = gameState.currentPlayer();
         String enemyState = (player == 'W') ? splits.get(2) : splits.get(1);
-        Player e = new Player (enemyState);
+        Player e = gameState.waitingPlayer();
         boolean isSetup = (splits.get(0).charAt(1) == '0');
         Map<Character, Integer> resourceMap = p.getResources();
 
         if(action.startsWith("keep")){
             //[Dice Rolled] is not less than 3
-            if(Integer.parseInt(String.valueOf(splits.get(0).charAt(2))) >= 3) return false;
+            if(Integer.parseInt(String.valueOf(gameState.getTurn().charAt(2))) >= 3) return false;
             //Get resources in action
             String actionResources = action.substring(4);
             for(char c : actionResources.toCharArray()){
