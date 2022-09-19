@@ -1,7 +1,5 @@
 package comp1140.ass2;
-
-import gittest.A;
-import gittest.B;
+import comp1140.ass2.gui.Game;
 
 import java.util.*;
 
@@ -21,7 +19,8 @@ public class CatanDiceExtra {
      * a board state, false otherwise.
      */
     public static boolean isBoardStateWellFormed(String boardState) {
-        ArrayList<String> splits = splitBoardState(boardState);
+        GameState g = new GameState();
+        ArrayList<String> splits = g.splitBoardState(boardState);
         //Check that boardState has 5 sections
         if(splits.size() != 5) return false;
         //Check Turn
@@ -56,7 +55,7 @@ public class CatanDiceExtra {
         char[] letters = new char[]{'b', 'g', 'l', 'm', 'o', 'w'};
         for(int i = 0; i < resources.length(); i++){
             char letter = resources.charAt(i);
-            if(letter != 'b' && letter != 'g' && letter != 'l' && letter != 'm' && letter != 'm' && letter != 'o' && letter != 'w'){
+            if(letter != 'b' && letter != 'g' && letter != 'l' && letter != 'm' && letter != 'o' && letter != 'w'){
                 return false;
             }
         }
@@ -127,19 +126,6 @@ public class CatanDiceExtra {
         return true;
     }
 
-    public static ArrayList<String> splitBoardState(String boardState){
-        int lastSplit = 0;
-        ArrayList<String> splits = new ArrayList<>();
-        for(int i = 0; i< boardState.length(); i++){
-            if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
-                splits.add(boardState.substring(lastSplit, i));
-                lastSplit = i;
-            }else if(i == boardState.length()-1){
-                splits.add(boardState.substring(lastSplit, i+1));
-            }
-        }
-        return splits;
-    }
     /**
      * Check if the string encoding of a player action is well-formed.
      * Note that this does not mean checking if the action is valid
@@ -154,14 +140,11 @@ public class CatanDiceExtra {
      * a player action, false otherwise.
      */
     public static boolean isActionWellFormed(String action) {
-
         char[] letters = new char[]{'b', 'g', 'l', 'm', 'o', 'w'};
         if(action.startsWith("keep")){
             String resources = action.substring(4);
             //Check for invalid resources
-            for(char c : resources.toCharArray()){
-                if(c != 'b' && c != 'g' &&c != 'l' &&c != 'm' &&c != 'o' &&c != 'w') return false;
-            }
+            if(!checkResources(resources)) return false;
             //Check for alpha order
             for(int i =0; i < letters.length-1; i++){
                 if(!checkAlphaOrder(letters[i], Arrays.copyOfRange(letters,i+1, letters.length-1), resources)) return false;
@@ -194,9 +177,7 @@ public class CatanDiceExtra {
             String resources = action.substring(5);
             if(resources.contains("m")) return false;
             //Check not invalid resource
-            for(char c : resources.toCharArray()){
-                if(c != 'b' && c != 'g' && c != 'l' && c != 'm' && c != 'o' && c != 'w') return false;
-            }
+            if(!checkResources(resources)) return false;
             //Check for alpha order
             for(int i =0; i < resources.length()-1; i++){
                 if(resources.charAt(i) > resources.charAt(i+1)) return false;
@@ -205,14 +186,19 @@ public class CatanDiceExtra {
             String resources = action.substring(4);
             if(resources.length() != 2) return false;
             //Check that resources are actually valid
-            for(char c : resources.toCharArray()){
-                if(c != 'b' && c != 'g' && c != 'l' && c != 'm' && c != 'o' && c != 'w') return false;
-            }
+            if(!checkResources(resources)) return false;
             if(resources.charAt(0) == resources.charAt(1)) return false;
         }else{
             return false;
         }
 	    return true;
+    }
+
+    public static boolean checkResources(String resources){
+        for(char c : resources.toCharArray()){
+            if(c != 'b' && c != 'g' && c != 'l' && c != 'm' && c != 'o' && c != 'w') return false;
+        }
+        return true;
     }
 
     /**
@@ -270,12 +256,11 @@ public class CatanDiceExtra {
         if(!isActionWellFormed(action)) return false;
         GameState gameState = new GameState(boardState);
         char player = boardState.charAt(0);
-        ArrayList<String> splits = splitBoardState(boardState);
-        String playerState = (player == 'W') ? splits.get(1) : splits.get(2);
+        String playerState = (player == 'W') ? gameState.getPlayerWState() : gameState.getPlayerXState();
         Player p = gameState.currentPlayer();
-        String enemyState = (player == 'W') ? splits.get(2) : splits.get(1);
+        String enemyState = (player == 'W') ? gameState.getPlayerXState() : gameState.getPlayerWState();
         Player e = gameState.waitingPlayer();
-        boolean isSetup = (splits.get(0).charAt(1) == '0');
+        boolean isSetup = (gameState.getTurn().charAt(1) == '0');
         Map<Character, Integer> resourceMap = p.getResources();
 
         if(action.startsWith("keep")){
@@ -292,34 +277,35 @@ public class CatanDiceExtra {
             String building = action.substring(5);
             if(building.length() <= 2) return false;
             char type = building.charAt(0);
+            //Setup phase
             if(playerState.length() == 1 && type != 'R') return false;
             //Check building hasn't been built by player
             if(playerState.substring(1).contains(building)) return false;
             //Check building hasn't been a built by enemy
             if(enemyState.substring(1).contains(building)) return false;
-            ArrayList<Integer> roads = stateToRoads(playerState);
-            ArrayList<Integer> enemyRoads = stateToRoads(enemyState);
             int loc =  10 * Integer.parseInt(String.valueOf(building.charAt(1))) + Integer.parseInt(String.valueOf(building.charAt(2)));
             ArrayList<Integer> settlements = new ArrayList<>(Arrays.asList(0, 1, 2, 7, 8, 9, 10, 16,17,18,19,20,33,34,35,36,37,43,44,45,46,51,52,53));
             switch (type){
                 case 'C':
                     if(isSetup) return false;
-                    if(!roads.contains(loc)) return false;
+                    if(!p.hasRoadToPoint(loc)) return false;
                     break;
                 case 'R':
                     int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
                     //Not a valid road
                     if(destination - loc <= 0 || destination - loc >6) return false;
                     if(isSetup){
-                        for(int road : enemyRoads){
-                        //Roads too close in setup
-                            if(Math.abs(road - loc) < 5 || Math.abs(road - destination) < 5) return false;
+                        for(Building road : e.getBuildingsOfType(Building.BuildingType.ROAD)){
+                            //Roads too close in setup
+                            if(Math.abs(road.getLocation() - loc) < 5 || Math.abs(road.getLocation() - destination) < 5) return false;
+                            if(Math.abs(road.getDestination() - loc) < 5 || Math.abs(road.getDestination() - destination) < 5) return false;
+
                         }
                     }else{
                         //Not enough resources
                         if(resourceMap.getOrDefault('b', 0) < 1 || resourceMap.getOrDefault('l', 0) < 1) return false;
                         //No previous path to location
-                        if (!roads.contains(loc) && !roads.contains(destination)) return false;
+                        if (!p.hasRoadToPoint(loc) && !p.hasRoadToPoint(destination)) return false;
                         //Doesn't own settlement or city and not building around
                         if(settlements.contains(loc)
                                 && !p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)
@@ -341,6 +327,7 @@ public class CatanDiceExtra {
                 case 'T':
                     //Need a settlement ot build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
+                    break;
             }
         }else if(action.startsWith("trade")){
             if(!resourceMap.containsKey('m')) return false;
@@ -349,27 +336,12 @@ public class CatanDiceExtra {
             if(actionResources.contains("m")) return false;
             if(actionResources.length() > 2 * money) return false;
         }else if(action.startsWith("swap")){
-            if(!playerState.contains("J")) return false;
+            if(!p.hasBuilding(Building.BuildingType.UKNIGHT)) return false;
             String swapResources = action.substring(4);
             if(swapResources.length() <= 1) return false;
         }
         return true;
     }
-    public static ArrayList<Integer> stateToRoads(String playerState){
-        ArrayList<Integer> roads = new ArrayList<>();
-
-        for(int i = 1; i< playerState.length(); i++){
-            char c = playerState.charAt(i);
-            if(c == 'R'){
-                int from = 10* Integer.parseInt(String.valueOf(playerState.charAt(i+1))) + Integer.parseInt(String.valueOf(playerState.charAt(i+2)));
-                int destination = 10* Integer.parseInt(String.valueOf(playerState.charAt(i+3))) + Integer.parseInt(String.valueOf(playerState.charAt(i+4)));
-                roads.add(from);
-                roads.add(destination);
-            }
-        }
-        return roads;
-    }
-
     public static HashMap<String, ArrayList<String>> stateToAdjMap(String playerState){
         HashMap<String, ArrayList<String>> adjMap = new HashMap<String, ArrayList<String>>();
 
@@ -432,7 +404,8 @@ public class CatanDiceExtra {
      * @return array of contiguous road lengths, one per player.
      */
     public static int[] longestRoad(String boardState) {
-        ArrayList<String> splits = splitBoardState(boardState);
+        GameState g = new GameState(boardState);
+        ArrayList<String> splits = g.splitBoardState(boardState);
         int[] output = new int[2];
         for (int i = 0; i < 2; i++) {
             System.out.println(boardState);
@@ -460,11 +433,8 @@ public class CatanDiceExtra {
      * @return array of army sizes, one per player.
      */
     public static int[] largestArmy(String boardState) {
-        ArrayList<String> splits = splitBoardState(boardState);
-        Player w = new Player(splits.get(1));
-        Player x = new Player(splits.get(2));
-
-        return new int[]{w.getArmy(), x.getArmy()};
+        GameState gameState = new GameState(boardState);
+        return new int[]{gameState.getW().getArmy(), gameState.getX().getArmy()};
     }
 
     /**

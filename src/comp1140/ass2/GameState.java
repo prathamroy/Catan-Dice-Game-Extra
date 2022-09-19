@@ -7,6 +7,8 @@ public class GameState {
     private Player x;
     private ArrayList<String> splits;
 
+    GameState(){}
+
     GameState(String boardState){
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){
@@ -48,6 +50,12 @@ public class GameState {
     public String getPlayerXState(){
         return splits.get(2);
     }
+    public String getPlayerWScore(){
+        return splits.get(3);
+    }
+    public String getPlayerXScore(){
+        return splits.get(4);
+    }
     public ArrayList<String> splitBoardState(String boardState){
         int lastSplit = 0;
         ArrayList<String> splits = new ArrayList<>();
@@ -61,4 +69,5 @@ public class GameState {
         }
         return splits;
     }
+
 }
