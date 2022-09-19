@@ -12,8 +12,8 @@ contributions:
     contribution: 50
   - uid: u7469721
     contribution: 50
-  - uid:
-    contribution:
+  - uid: u7442650
+    contribution: 0
 
 # Sign *your* name and uids here. (Remove entries if you have fewer
 # than three members)
@@ -22,5 +22,5 @@ signatures:
     uid: u7490752
   - name: Liz Yevdokimov
     uid: u7469721
-  - name:
-    uid:
+  - name: Pratham Roy
+    uid: u7442650
