@@ -156,7 +156,11 @@ public class Player {
         StringBuilder sb = new StringBuilder();
         for(Building b : buildings){
             switch (b.getType()){
-                case CASTLE -> sb.append('C');
+                case CASTLE -> {
+                    sb.append('C');
+                    sb.append(b.getLocation());
+                    continue;
+                }
                 case KNIGHT -> sb.append('K');
                 case CITY -> sb.append('T');
                 case ROAD -> sb.append('R');
