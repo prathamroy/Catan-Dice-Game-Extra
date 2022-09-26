@@ -4,8 +4,13 @@
 
 For Deliverable D2D, I contributed the following new statements of original code:
 
-- Added the [makeControls()](https://gitlab.cecs.anu.edu.au/comp1110/comp1140-ass2/-/blob/master/src/comp1140/ass2/gui/Viewer.java#L37-52) function to Viewer class
-- Added the [start()](https://gitlab.cecs.anu.edu.au/comp1110/comp1140-ass2/-/blob/master/src/comp1140/ass2/gui/Game.java#L16-20) function to the Game class.
-- etc.
-
-(Follow the example give above to list at least 10 statements of original code contributions made by you, but not substantially more; choose your best. Notice that the example above links directly to the code as well as providing a brief description.   Please follow that example to link to your code.  You can create the link by browsing your code in gitlab, and then clicking on the line number of the first line, and then shift-clicking on the line number of the last line in the region you want to select.  If you do that correctly, the URL for that selection will be in the navigation bar of your browser.  After you commit and push your statement, you should check that all of the links are correctly working.)
+- Added the [currentPlayerTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/GameStateTest.java#L38-45) function to GameTest class
+- Added the [waitingPlayerTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/GameStateTest.java#L48-55) function to GameTest class.
+- Added the [splitTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/GameStateTest.java#L58-65) function to GameTest
+- Added the [hasRoadToPointTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/PlayerTest.java#L56-64) function to PlayerTest
+- Added the [buildingStringsTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/PlayerTest.java#L67-72) function to PlayerTest
+- Added the [resourcesTest()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/tests/comp1140/ass2/PlayerTest.java#L74-80) function to PlayerTest
+- Added the [toString()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/GameState.java#L92-94) function to GameState in preparation for task 9.
+- Added the [toString()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/Player.java#L227-230) function to Player in preparation for task 9.
+- Added the [addBuilding()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/Player.java#L93-97) function to Player.
+- Added the [Player()](https://gitlab.cecs.anu.edu.au/u7490752/comp1140-ass2/-/blob/main/src/comp1140/ass2/GPlayer.java#19-24) function to Player as need points for Task 9.
