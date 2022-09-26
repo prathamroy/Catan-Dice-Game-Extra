@@ -55,9 +55,7 @@ public class Player {
      *
      * @return number of roads this player has
      */
-    public int countRoads(){
-        return 0;
-    }
+    public int countRoads(){ return 0; }
 
     /**
      * Add points to a Player
@@ -102,6 +100,46 @@ public class Player {
             if(b.getLocation() == point || b.getDestination() == point) return true;
         }
         return false;
+    }
+
+    public static LinkedHashMap<Integer, LinkedHashSet<Integer>> getAdjMap(ArrayList<Building> roads){
+        LinkedHashMap<Integer, LinkedHashSet<Integer>> adjMap = new LinkedHashMap<>();
+
+        for(Building r : roads){
+            if (r.getType() != Building.BuildingType.ROAD) {return null;}
+            Integer node1 = r.getLocation();
+            Integer node2 = r.getDestination();
+            LinkedHashSet<Integer> node1Adj = new LinkedHashSet<>();
+            if (adjMap.get(node1) != null) {
+                node1Adj = adjMap.get(node1);
+            }
+            node1Adj.add(node2);
+            adjMap.put(node1, node1Adj);
+
+            LinkedHashSet<Integer> node2Adj = new LinkedHashSet<>();
+            if (adjMap.get(node2) != null) {
+                node2Adj = adjMap.get(node2);
+            }
+            node2Adj.add(node1);
+            adjMap.put(node2, node2Adj);
+        }
+        return adjMap;
+    }
+
+    public static String adjMapToString(LinkedHashMap<Integer, LinkedHashSet<Integer>> adjMap) {
+        String output = "";
+        if (adjMap == null) {return output;}
+
+        for (Integer i : adjMap.keySet()) {
+            output += "A";
+            if (i < 10) { output += "0" + Integer.toString(i); }
+            else { output += Integer.toString(i); }
+            for (Integer j: adjMap.get(i)) {
+                if (j < 10) { output += "0" + Integer.toString(j); }
+                else { output += Integer.toString(j); }
+            }
+        }
+        return output;
     }
 
     public int getArmy(){
