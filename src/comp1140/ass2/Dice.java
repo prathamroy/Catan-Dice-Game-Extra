@@ -14,7 +14,7 @@ public class Dice {
     }
 
     /**
-     * Roll and return dice results.
+     * Roll and return dice results for resources.
      * @return
      */
     public String rollResources(){
@@ -39,6 +39,11 @@ public class Dice {
         return sb.toString();
     }
 
+    /**
+     *
+     * @param bound
+     * @return a random number up to given bound
+     */
     public int roll(int bound){
         return r.nextInt(bound);
     }

@@ -56,6 +56,16 @@ public class GameState {
     public String getPlayerXScore(){
         return splits.get(4);
     }
+    public ArrayList<String> splitBoardState(){
+        return splits;
+    }
+    /**
+     *
+     * @param boardState
+     * @return An ArrayList of the various string representations of board states.
+     */
+
+
     public ArrayList<String> splitBoardState(String boardState){
         int lastSplit = 0;
         ArrayList<String> splits = new ArrayList<>();

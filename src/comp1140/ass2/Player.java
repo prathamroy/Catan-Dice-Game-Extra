@@ -51,11 +51,14 @@ public class Player {
      * @param points
      */
     public void addPoints(int points){
-
+        this.points += points;
     }
-
     public int getLongestRoad(){
        return 0;
+    }
+
+    public Character getName() {
+        return name;
     }
 
     public LinkedHashMap<Character, Integer> getResources(){
@@ -90,6 +93,11 @@ public class Player {
         return armySize;
     }
 
+    /**
+     * Given a String list of buildings and their locations convert each to the appropriate Building
+     * @param buildingList
+     * @return an ArrayList of Buildings.
+     */
     public ArrayList<Building> stringToBuildings(String buildingList){
         ArrayList<Building> newBuildings = new ArrayList<>();
         for(int i = 0; i< buildingList.length(); i++){
@@ -138,6 +146,12 @@ public class Player {
         return (LinkedHashMap<Character, Integer>) resourceMap;
     }
 
+    /**
+     * Returns a string in the provided format
+     * indicating the various buildings and
+     * their locations the player has
+     * @return a String representation of the buildings a player currently has
+     */
     public String printBuildings(){
         StringBuilder sb = new StringBuilder();
         for(Building b : buildings){
