@@ -7,9 +7,12 @@ public class GameState {
     private Player x;
     private ArrayList<String> splits;
 
+    private String boardState;
+
     GameState(){}
 
     GameState(String boardState){
+        boardState = boardState;
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){
             w = new Player(getPlayerWState(), getTurn());
@@ -59,6 +62,11 @@ public class GameState {
     public ArrayList<String> splitBoardState(){
         return splits;
     }
+
+    public void applyAction(String action){
+        if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
+    }
+
     /**
      *
      * @param boardState
@@ -80,4 +88,8 @@ public class GameState {
         return splits;
     }
 
+    @Override
+    public String toString() {
+        return boardState;
+    }
 }

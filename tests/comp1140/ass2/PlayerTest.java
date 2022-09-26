@@ -29,6 +29,9 @@ public class PlayerTest {
             "W33bgooo",
             "X41bglmo"
     };
+    int[] lResourceCount = new int[]{
+            0,2,1,1,3,0,1
+    };
 
     int[] noRoadLocs = new int[]{
             33,
@@ -71,6 +74,8 @@ public class PlayerTest {
     public void resourcesTest(){
         for(int i = 0; i < playerBoardStates.length; i++)
         {
+            Player p = new Player(playerBoardStates[i], turns[i]);
+            assertEquals(lResourceCount[i], p.getResources().getOrDefault('l', 0));
         }
     }
 }

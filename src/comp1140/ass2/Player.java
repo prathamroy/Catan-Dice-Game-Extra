@@ -16,10 +16,23 @@ public class Player {
         buildings = stringToBuildings(playerState.substring(1));
         resources = new LinkedHashMap<>();
     }
+    Player(String playerState, int points){
+        name = playerState.charAt(0);
+        buildings = stringToBuildings(playerState.substring(1));
+        resources = new LinkedHashMap<>();
+        this.points = points;
+    }
     Player(String playerState, String turn){
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = stringToResources(turn.substring(3));
+    }
+
+    Player(String playerState, String turn, int points){
+        name = playerState.charAt(0);
+        buildings = stringToBuildings(playerState.substring(1));
+        resources = stringToResources(turn.substring(3));
+        this.points = points;
     }
 
     /**
@@ -75,6 +88,12 @@ public class Player {
             if(b.getType() == type) holder.add(b);
         }
         return holder;
+    }
+
+    public void addBuilding(Building b){
+        if(!hasBuilding(b.getType(), b.getLocation()) && !hasBuilding(b.getType(), b.getLocation(), b.getDestination())){
+            buildings.add(b);
+        }
     }
 
     public boolean hasRoadToPoint(int point){
@@ -205,4 +224,8 @@ public class Player {
         return false;
     }
 
+    @Override
+    public String toString() {
+        return name + printBuildings();
+    }
 }
