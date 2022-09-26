@@ -47,16 +47,30 @@ public class Player {
      *
      * @return number of knights this player has
      */
-    public int countKnights(){
-        return 0;
+    public int countKnights(String playerState){
+        int a = playerState.length();
+        int c = 0;
+        for (int i=0;i<a;i++){
+            if ((playerState.charAt(i)=='K') || (playerState.charAt(i)=='J')){
+                c = c+1;
+            }
+        }
+        return c;
     }
 
     /**
      *
      * @return number of roads this player has
      */
-    public int countRoads(){
-        return 0;
+    public int countRoads(String playerState){
+        int a = playerState.length();
+        int c = 0;
+        for (int i=0;i<a;i++){
+            if (playerState.charAt(i)=='R'){
+                c = c+1;
+            }
+        }
+        return c;
     }
 
     /**
