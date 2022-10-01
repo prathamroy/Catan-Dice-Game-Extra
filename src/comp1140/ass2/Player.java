@@ -10,7 +10,7 @@ public class Player {
     private LinkedHashMap<Character, Integer> resources;
     private ArrayList<Building> buildings;
     private int longestRoad = 0;
-
+    private String score;
     private String turn;
 
     Player(String playerState){
@@ -24,18 +24,20 @@ public class Player {
         resources = new LinkedHashMap<>();
         this.points = points;
     }
-    Player(String playerState, String turn){
+    Player(String playerState, String score){
+        name = playerState.charAt(0);
+        buildings = stringToBuildings(playerState.substring(1));
+        this.score = score;
+        points = 10* Integer.parseInt(score.charAt(1)+"") + Integer.parseInt(score.charAt(2) +"");
+    }
+
+    Player(String playerState, String turn, String score){
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = stringToResources(turn.substring(3));
         this.turn = turn;
-    }
-
-    Player(String playerState, String turn, int points){
-        name = playerState.charAt(0);
-        buildings = stringToBuildings(playerState.substring(1));
-        resources = stringToResources(turn.substring(3));
-        this.points = points;
+        this.score = score;
+        points = 10* Integer.parseInt(score.charAt(1)+"") + Integer.parseInt(score.charAt(2) +"");
     }
 
     /**
@@ -43,7 +45,12 @@ public class Player {
      * @return number of points this player has
      */
     public int getPoints() {
-        return 0;
+        return points;
+    }
+
+    public String getScore(){
+        String formattedPoints = (this.points >=10) ? String.valueOf(this.points) : "0" + this.points;
+        return this.name + formattedPoints + this.score.substring(3);
     }
 
     /**
@@ -85,8 +92,8 @@ public class Player {
         this.resources = resources;
     }
 public String generateTurn(){
-        return name + this.turn.substring(1,3) + resourcesToString();
-}
+      return name + this.turn.substring(1,3) + resourcesToString();
+    }
 
     public ArrayList<Building> getBuildings() {
         return buildings;
@@ -100,9 +107,17 @@ public String generateTurn(){
         return holder;
     }
 
+    public void upgradeKnight(int location){
+
+    }
+
     public void addBuilding(Building b){
         if(!hasBuilding(b.getType(), b.getLocation()) && !hasBuilding(b.getType(), b.getLocation(), b.getDestination())){
-            buildings.add(b);
+           if(b.getType() == Building.BuildingType.KNIGHT && !hasBuilding(Building.BuildingType.UKNIGHT, b.getLocation())){
+               buildings.add(new Building(Building.BuildingType.UKNIGHT, b.getLocation()));
+           }else{
+               buildings.add(b);
+           }
         }
     }
 
@@ -164,13 +179,16 @@ public String generateTurn(){
     }
 
     public LinkedHashMap<Character, Integer> stringToResources(String resourceString){
-        Map<Character, Integer> resourceMap = new LinkedHashMap<>();
+        Map<Character, Integer> resourceMap = new LinkedHashMap<>(){{
+            put('b', 0);
+            put('g', 0);
+            put('l', 0);
+            put('m', 0);
+            put('o', 0);
+            put('w', 0);
+        }};
         for(char c : resourceString.toCharArray()){
-            if(resourceMap.containsKey(c)){
-                resourceMap.put(c, resourceMap.get(c)+1);
-            }else{
-                resourceMap.put(c, 1);
-            }
+            resourceMap.put(c, resourceMap.get(c)+1);
         }
         return (LinkedHashMap<Character, Integer>) resourceMap;
     }
@@ -195,7 +213,7 @@ public String generateTurn(){
      */
     public String printBuildings(){
         StringBuilder sb = new StringBuilder();
-        buildings.sort(Comparator.comparing(Building::getSymbol));
+        buildings.sort(Comparator.comparing(Building::toString));
         for(Building b : buildings){
             switch (b.getType()){
                 case CASTLE -> {
@@ -251,4 +269,60 @@ public String generateTurn(){
     public String toString() {
         return name + printBuildings();
     }
+    public int longestRoad() {
+        HashMap<String, ArrayList<String>> adjMap = stateToAdjMap(toString());
+        int max = 0;
+        for (String v : adjMap.keySet()) {
+            max = Math.max(max, longestHelper(v, new ArrayList<>(), adjMap));
+        }
+        return max;
+    }
+    private HashMap<String, ArrayList<String>> stateToAdjMap(String playerState){
+        HashMap<String, ArrayList<String>> adjMap = new HashMap<String, ArrayList<String>>();
+
+        for(int i = 1; i< playerState.length(); i++){
+            char c = playerState.charAt(i);
+            if (c == 'R') {
+                String node1 = playerState.substring(i+1, i+3);
+                String node2 = playerState.substring(i+3, i+5);
+                ArrayList<String> node1Adj = new ArrayList<>();
+                if (adjMap.get(node1) != null) {
+                    node1Adj = adjMap.get(node1);
+                }
+                node1Adj.add(node2);
+                adjMap.put(node1, node1Adj);
+
+                ArrayList<String> node2Adj = new ArrayList<>();
+                if (adjMap.get(node2) != null) {
+                    node2Adj = adjMap.get(node2);
+                }
+                node2Adj.add(node1);
+                adjMap.put(node2, node2Adj);
+            }
+        }
+        return adjMap;
+    }
+    private int longestHelper(String cur, ArrayList<ArrayList<String>> edgesUsed, HashMap<String, ArrayList<String>> adjMap) {
+        ArrayList<String> adjVertices = new ArrayList<>();
+        for (int i = 0; i < adjMap.get(cur).size(); i++) {
+            String v = adjMap.get(cur).get(i);
+            if (!(edgesUsed.contains(new ArrayList<>(Arrays.asList(cur, v)))) && !(edgesUsed.contains(new ArrayList<>(Arrays.asList(v, cur))))) {
+                adjVertices.add(v);
+            }
+        }
+
+        if (adjVertices.size() == 0) {
+            return edgesUsed.size();
+        } else {
+            int max = 0;
+            for (String v : adjVertices) {
+                ArrayList<ArrayList<String>> newEdgesUsed = (ArrayList<ArrayList<String>>) edgesUsed.clone();
+                newEdgesUsed.add(new ArrayList<>(Arrays.asList(cur, v)));
+                max = Math.max(max, longestHelper(v, newEdgesUsed, adjMap));
+            }
+            return max;
+        }
+    }
+
+
 }

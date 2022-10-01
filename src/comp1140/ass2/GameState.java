@@ -16,11 +16,11 @@ public class GameState {
         this.boardState = boardState;
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){
-            w = new Player(splits.get(1), getTurn());
-            x = new Player(splits.get(2));
+            w = new Player(splits.get(1), getTurn(), splits.get(3));
+            x = new Player(splits.get(2), splits.get(4));
         }else{
-            w = new Player(splits.get(1));
-            x = new Player(splits.get(2), getTurn());
+            w = new Player(splits.get(1), splits.get(3));
+            x = new Player(splits.get(2), getTurn(), splits.get(4));
         }
     }
 
@@ -64,15 +64,15 @@ public class GameState {
         return splits;
     }
 
-    public void applyAction(String action){
+    public String applyAction(String action){
         Player p = currentPlayer();
         LinkedHashMap<Character, Integer> pResources= p.getResources();
-        if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
+        if(w.getPoints() >= 10 || x.getPoints() >= 10) return toString();
         //Setup
         if(getTurn().charAt(1) == '0'){
             String road = action.substring(5);
             p.addBuilding(w.stringToBuildings(road).get(0));
-            return;
+            return toString();
         }
 
         if(action.startsWith("swap")){
@@ -87,12 +87,35 @@ public class GameState {
             Building newBuilding = p.stringToBuildings(build).get(0);
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
+                //TODO: Complete for other building types
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
                 }
+                case 'S' ->{
+                    pResources.put('b', pResources.get('b')-1);
+                    pResources.put('g', pResources.get('g')-1);
+                    pResources.put('l', pResources.get('l')-1);
+                    pResources.put('w', pResources.get('w')-1);
+                    p.addPoints(1);
+                }
+                case 'T' ->{
+                    pResources.put('g', pResources.get('g')-2);
+                    pResources.put('o', pResources.get('o')-3);
+                }
+                case 'K' ->{
+                    pResources.put('g', pResources.get('g')-1);
+                    pResources.put('o', pResources.get('o')-1);
+                    pResources.put('w', pResources.get('w')-1);
+                }
+
             }
+        }else if(action.startsWith("trade")){
+            String trade = action.substring(5);
+            pResources.put('m', pResources.get('m')-2);
+            pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
         }
+        return toString();
     }
 
     /**
@@ -118,6 +141,6 @@ public class GameState {
 
     @Override
     public String toString() {
-        return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + splits.get(3) + splits.get(4);
+        return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + w.getScore() + x.getScore();
     }
 }

@@ -74,7 +74,7 @@ public class PlayerTest {
     public void resourcesTest(){
         for(int i = 0; i < playerBoardStates.length; i++)
         {
-            Player p = new Player(playerBoardStates[i], turns[i]);
+            Player p = new Player(playerBoardStates[i], turns[i], "X00");
             assertEquals(lResourceCount[i], p.getResources().getOrDefault('l', 0));
         }
     }
