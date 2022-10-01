@@ -25,6 +25,38 @@ public class Building {
         return destination;
     }
 
+    public char getSymbol(){
+        switch (getType()){
+            case CASTLE:
+                return 'C';
+            case UKNIGHT:
+                return 'J';
+            case KNIGHT:
+                return 'K';
+            case ROAD:
+                return 'R';
+            case SETTLEMENT:
+                return 'S';
+            default:
+                return 'T';
+        }
+
+    }
+
+    @Override
+    public String toString() {
+        String formattedLocation = ((getLocation() >= 10) ? String.valueOf( getLocation() -10): String.valueOf(getLocation()));
+        String formattedDestination = ((getDestination() >= 10) ? String.valueOf( getDestination() -10): String.valueOf(getDestination()));
+
+        if(type == BuildingType.ROAD){
+            return getSymbol() + getLocation()%10 + formattedLocation + getDestination() %10+ formattedDestination;
+        }else if(type == BuildingType.CASTLE){
+            return getSymbol() + formattedLocation;
+        }else{
+            return ""+ getSymbol() + getLocation()%10;
+        }
+    }
+
     /**
      *
      * @return the BuildingType of this building.

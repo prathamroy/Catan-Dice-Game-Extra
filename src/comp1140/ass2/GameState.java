@@ -1,6 +1,7 @@
 package comp1140.ass2;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 
 public class GameState {
     private Player w;
@@ -12,14 +13,14 @@ public class GameState {
     GameState(){}
 
     GameState(String boardState){
-        boardState = boardState;
+        this.boardState = boardState;
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){
-            w = new Player(getPlayerWState(), getTurn());
-            x = new Player(getPlayerXState());
+            w = new Player(splits.get(1), getTurn());
+            x = new Player(splits.get(2));
         }else{
-            w = new Player(getPlayerWState());
-            x = new Player(getPlayerXState(), getTurn());
+            w = new Player(splits.get(1));
+            x = new Player(splits.get(2), getTurn());
         }
     }
 
@@ -48,10 +49,10 @@ public class GameState {
         return splits.get(0);
     }
     public String getPlayerWState(){
-        return splits.get(1);
+        return w.toString();
     }
     public String getPlayerXState(){
-        return splits.get(2);
+        return x.toString();
     }
     public String getPlayerWScore(){
         return splits.get(3);
@@ -64,7 +65,34 @@ public class GameState {
     }
 
     public void applyAction(String action){
+        Player p = currentPlayer();
+        LinkedHashMap<Character, Integer> pResources= p.getResources();
         if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
+        //Setup
+        if(getTurn().charAt(1) == '0'){
+            String road = action.substring(5);
+            p.addBuilding(w.stringToBuildings(road).get(0));
+            return;
+        }
+
+        if(action.startsWith("swap")){
+            String swap = action.substring(4);
+            pResources.put(swap.charAt(1), pResources.getOrDefault(swap.charAt(1), 0)+1);
+            pResources.put(swap.charAt(0), pResources.get(swap.charAt(0))-1);
+            Building knight = p.getBuildingsOfType(Building.BuildingType.UKNIGHT).get(0);
+            p.addBuilding(new Building(Building.BuildingType.KNIGHT, knight.getLocation()));
+            p.getBuildings().remove(knight);
+        }else if(action.startsWith("build")){
+            String build = action.substring(5);
+            Building newBuilding = p.stringToBuildings(build).get(0);
+            p.addBuilding(newBuilding);
+            switch (build.charAt(0)){
+                case 'R' ->{
+                    pResources.put('l', pResources.get('l')-1);
+                    pResources.put('b', pResources.get('b')-1);
+                }
+            }
+        }
     }
 
     /**
@@ -90,6 +118,6 @@ public class GameState {
 
     @Override
     public String toString() {
-        return boardState;
+        return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + splits.get(3) + splits.get(4);
     }
 }

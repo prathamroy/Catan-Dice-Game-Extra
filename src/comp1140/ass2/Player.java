@@ -11,6 +11,8 @@ public class Player {
     private ArrayList<Building> buildings;
     private int longestRoad = 0;
 
+    private String turn;
+
     Player(String playerState){
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
@@ -26,6 +28,7 @@ public class Player {
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = stringToResources(turn.substring(3));
+        this.turn = turn;
     }
 
     Player(String playerState, String turn, int points){
@@ -77,6 +80,13 @@ public class Player {
     public LinkedHashMap<Character, Integer> getResources(){
         return resources;
     }
+
+    public void setResources(LinkedHashMap<Character, Integer> resources) {
+        this.resources = resources;
+    }
+public String generateTurn(){
+        return name + this.turn.substring(1,3) + resourcesToString();
+}
 
     public ArrayList<Building> getBuildings() {
         return buildings;
@@ -165,6 +175,18 @@ public class Player {
         return (LinkedHashMap<Character, Integer>) resourceMap;
     }
 
+    public String resourcesToString(){
+        StringBuilder sb = new StringBuilder();
+        for(char c : resources.keySet()){
+            int resourceCount = resources.getOrDefault(c, 0);
+            if(resourceCount== 0) continue;
+            for(int i = 0; i < resourceCount; i++){
+                sb.append(c);
+            }
+        }
+        return sb.toString();
+    }
+
     /**
      * Returns a string in the provided format
      * indicating the various buildings and
@@ -173,6 +195,7 @@ public class Player {
      */
     public String printBuildings(){
         StringBuilder sb = new StringBuilder();
+        buildings.sort(Comparator.comparing(Building::getSymbol));
         for(Building b : buildings){
             switch (b.getType()){
                 case CASTLE -> {
@@ -180,11 +203,11 @@ public class Player {
                     sb.append(b.getLocation());
                     continue;
                 }
-                case KNIGHT -> sb.append('K');
-                case CITY -> sb.append('T');
-                case ROAD -> sb.append('R');
                 case UKNIGHT -> sb.append('J');
+                case KNIGHT -> sb.append('K');
+                case ROAD -> sb.append('R');
                 case SETTLEMENT -> sb.append('S');
+                case CITY -> sb.append('T');
             }
             if(b.getLocation() <10){
                 sb.append(0);
