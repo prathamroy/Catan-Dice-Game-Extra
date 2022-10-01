@@ -45,15 +45,14 @@ public class Building {
 
     @Override
     public String toString() {
-        String formattedLocation = ((getLocation() >= 10) ? String.valueOf( getLocation() -10): String.valueOf(getLocation()));
-        String formattedDestination = ((getDestination() >= 10) ? String.valueOf( getDestination() -10): String.valueOf(getDestination()));
-
+        String formattedLocation = (getLocation()>=10) ? String.valueOf(getLocation()) : "0" + getLocation();
+        String formattedDestination = (getDestination()>=10) ? String.valueOf(getDestination()) : "0" + getDestination();
         if(type == BuildingType.ROAD){
-            return getSymbol() + getLocation()%10 + formattedLocation + getDestination() %10+ formattedDestination;
+            return getSymbol() + formattedLocation + formattedDestination;
         }else if(type == BuildingType.CASTLE){
-            return getSymbol() + formattedLocation;
+            return String.valueOf(getSymbol()) + formattedLocation.charAt(1);
         }else{
-            return ""+ getSymbol() + getLocation()%10;
+            return getSymbol() + formattedLocation;
         }
     }
 
