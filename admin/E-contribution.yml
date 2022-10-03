@@ -9,7 +9,7 @@ declaration: >-
 # members).  
 contributions:
   - uid: u7490752
-    contribution: 66
+    contribution: 33
   - uid: u7442650
     contribution: 33
   - uid: u7469721
@@ -22,5 +22,5 @@ signatures:
     uid: u7442650
   - name: Liz Yevdokimov
     uid: u7469721
-  - name:
-    uid:
+  - name: Felix O'Brien
+    uid: u7490752
