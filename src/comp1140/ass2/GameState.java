@@ -64,15 +64,15 @@ public class GameState {
         return splits;
     }
 
-    public String applyAction(String action){
+    public void applyAction(String action){
         Player p = currentPlayer();
         LinkedHashMap<Character, Integer> pResources= p.getResources();
-        if(w.getPoints() >= 10 || x.getPoints() >= 10) return toString();
+        if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
         //Setup
         if(getTurn().charAt(1) == '0'){
             String road = action.substring(5);
             p.addBuilding(w.stringToBuildings(road).get(0));
-            return toString();
+            return;
         }
 
         if(action.startsWith("swap")){
@@ -87,7 +87,6 @@ public class GameState {
             Building newBuilding = p.stringToBuildings(build).get(0);
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
-                //TODO: Complete for other building types
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
@@ -102,6 +101,7 @@ public class GameState {
                 case 'T' ->{
                     pResources.put('g', pResources.get('g')-2);
                     pResources.put('o', pResources.get('o')-3);
+                    p.addPoints(2);
                 }
                 case 'K' ->{
                     pResources.put('g', pResources.get('g')-1);
@@ -115,7 +115,6 @@ public class GameState {
             pResources.put('m', pResources.get('m')-2);
             pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
         }
-        return toString();
     }
 
     /**
@@ -141,6 +140,21 @@ public class GameState {
 
     @Override
     public String toString() {
+        //Functionality to update score for w and x
+        if(w.longestRoad() > x.longestRoad() && w.longestRoad() >= 5){
+            w.setLongestRoad(true);
+            x.setLongestRoad(false);
+        }else if(x.longestRoad() > w.longestRoad() && x.longestRoad() >=5){
+            w.setLongestRoad(false);
+            x.setLongestRoad(true);
+        }
+        if(w.getArmy() > x.getArmy() && w.getArmy() >= 3){
+            w.setLargestArmy(true);
+            x.setLargestArmy(false);
+        }else if(x.getArmy() > w.getArmy() && x.getArmy() >=3){
+            w.setLargestArmy(false);
+            x.setLargestArmy(true);
+        }
         return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + w.getScore() + x.getScore();
     }
 }

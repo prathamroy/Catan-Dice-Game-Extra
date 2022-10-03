@@ -13,6 +13,9 @@ public class Player {
     private String score;
     private String turn;
 
+    private boolean hasLongestRoad = false;
+    private boolean hasLargestArmy = false;
+
     Player(String playerState){
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
@@ -28,6 +31,8 @@ public class Player {
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         this.score = score;
+        if(score.contains("R")) hasLongestRoad = true;
+        if(score.contains("A")) hasLargestArmy = true;
         points = 10* Integer.parseInt(score.charAt(1)+"") + Integer.parseInt(score.charAt(2) +"");
     }
 
@@ -37,6 +42,8 @@ public class Player {
         resources = stringToResources(turn.substring(3));
         this.turn = turn;
         this.score = score;
+        if(score.contains("R")) hasLongestRoad = true;
+        if(score.contains("A")) hasLargestArmy = true;
         points = 10* Integer.parseInt(score.charAt(1)+"") + Integer.parseInt(score.charAt(2) +"");
     }
 
@@ -50,7 +57,15 @@ public class Player {
 
     public String getScore(){
         String formattedPoints = (this.points >=10) ? String.valueOf(this.points) : "0" + this.points;
-        return this.name + formattedPoints + this.score.substring(3);
+        String longest = "";
+        if(hasLargestArmy && hasLongestRoad){
+            longest = "RA";
+        } else if (hasLongestRoad) {
+            longest = "R";
+        }else if(hasLargestArmy){
+            longest = "A";
+        }
+        return this.name + formattedPoints + longest;
     }
 
     /**
@@ -90,9 +105,6 @@ public class Player {
     public void addPoints(int points){
         this.points += points;
     }
-    public int getLongestRoad(){
-       return 0;
-    }
 
     public Character getName() {
         return name;
@@ -127,7 +139,7 @@ public String generateTurn(){
 
     public void addBuilding(Building b){
         if(!hasBuilding(b.getType(), b.getLocation()) && !hasBuilding(b.getType(), b.getLocation(), b.getDestination())){
-           if(b.getType() == Building.BuildingType.KNIGHT && !hasBuilding(Building.BuildingType.UKNIGHT, b.getLocation())){
+            if(b.getType() == Building.BuildingType.KNIGHT && !hasBuilding(Building.BuildingType.UKNIGHT, b.getLocation())){
                buildings.add(new Building(Building.BuildingType.UKNIGHT, b.getLocation()));
            }else{
                buildings.add(b);
@@ -259,6 +271,21 @@ public String generateTurn(){
         return sb.toString();
     }
 
+    public void setLongestRoad(boolean hasLongest){
+        if(hasLongestRoad && !hasLongest){
+            this.points-=2;
+        } else if(!hasLongestRoad && hasLongest){
+            this.points += 2;
+        }
+        hasLongestRoad = hasLongest;
+    }
+
+    public void setLargestArmy(boolean hasLargest){
+        if(hasLargestArmy && !hasLargest){ this.points-=2;}
+        else if(!hasLargestArmy && hasLargest){this.points += 2;}
+        hasLargestArmy = hasLargest;
+    }
+
     /**
      * Returns a string in the provided format
      * indicating the various buildings and
@@ -304,7 +331,7 @@ public String generateTurn(){
     }
     public boolean hasBuilding(Building.BuildingType type, int location){
         for(Building b : buildings){
-            if(b.getType() == type && b.getLocation() == location){
+            if(b.getType() == type && b.getLocation() == location && b.getType() != Building.BuildingType.ROAD){
                 return true;
             }
         }

@@ -405,7 +405,8 @@ public class CatanDiceExtra {
     public static String applyAction(String boardState, String action) {
         // FIXME: Task 9
         GameState g = new GameState(boardState);
-        return g.applyAction(action);
+        g.applyAction(action);
+        return g.toString();
     }
 
     /**
