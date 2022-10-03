@@ -12,7 +12,7 @@ public class GameState {
 
     GameState(){}
 
-    GameState(String boardState){
+    public GameState(String boardState){
         this.boardState = boardState;
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){

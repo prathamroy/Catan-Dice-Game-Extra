@@ -9,6 +9,7 @@ import java.util.ArrayList;
 
 public class Hexagon extends Polygon {
     final int id;
+    final double height = 80;
     ArrayList<Point2D> vertexPoints = new ArrayList<>();
 
     Hexagon(int id, double x, double y){
@@ -27,9 +28,13 @@ public class Hexagon extends Polygon {
         return vertexPoints;
     }
 
+    public double getWidth(){
+        return height*0.5*Math.sqrt(3);
+    }
+
     private ArrayList<Point2D> generatePoints(){
         ArrayList<Point2D> points = new ArrayList<>();
-        Point2D lastPoint = new Point2D(0, 80);
+        Point2D lastPoint = new Point2D(0, height);
         points.add(lastPoint);
         for(int i =0; i <6; i++){
             lastPoint = rotatePoint(lastPoint);

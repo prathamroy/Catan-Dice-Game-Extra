@@ -82,7 +82,6 @@ public class Viewer extends Application {
                 Hexagon h = new Hexagon( id,x,y);
                 root.getChildren().add(h);
 
-
                 id++;
             }
         }
