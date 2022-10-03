@@ -9,17 +9,17 @@ declaration: >-
 # members).  
 contributions:
   - uid: u7490752
-    contribution: 100
-  - uid:
-    contribution:
+    contribution: 66
+  - uid: u7442650
+    contribution: 33
   - uid:
     contribution:
 
 # Sign *your* name and uids here. (Remove entries if you have fewer
 # than three members)
 signatures:
-  - name:
-    uid:
+  - name: Pratham Roy
+    uid: u7442650
   - name:
     uid:
   - name:
