@@ -297,7 +297,7 @@ public class CatanDiceExtra {
 //                        if(p.hasRoadToPoint(roadLoc)) hasBorderingRoad = true;
 //                        break;
 //                    }
-                    if(!hasBorderingRoad) return false;
+//                    if(!hasBorderingRoad) return false;
                     break;
                 case 'R':
                     int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
