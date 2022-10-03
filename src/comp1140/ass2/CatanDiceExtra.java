@@ -288,7 +288,16 @@ public class CatanDiceExtra {
             switch (type){
                 case 'C':
                     if(isSetup) return false;
-                    if(!p.hasRoadToPoint(loc)) return false;
+                    break;
+                case 'K':
+                    if(resourceMap.getOrDefault('o', 0) < 1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1) return false;
+                    //TODO: Check that Knight has bordering road / settlement
+                    boolean hasBorderingRoad = false;
+//                    for(int roadLoc :  borderRoads[loc]){
+//                        if(p.hasRoadToPoint(roadLoc)) hasBorderingRoad = true;
+//                        break;
+//                    }
+                    if(!hasBorderingRoad) return false;
                     break;
                 case 'R':
                     int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
@@ -403,7 +412,6 @@ public class CatanDiceExtra {
      * @return string representation of the updated board state.
      */
     public static String applyAction(String boardState, String action) {
-        // FIXME: Task 9
         GameState g = new GameState(boardState);
         g.applyAction(action);
         return g.toString();
@@ -421,8 +429,14 @@ public class CatanDiceExtra {
      * @return true if the sequence is executable, false otherwise.
      */
     public static boolean isActionSequenceValid(String boardState, String[] actionSequence) {
-        // FIXME: Task 10a
-        return false;
+        String updatingBoardState = boardState;
+        for(String action : actionSequence){
+            if(!isActionValid(updatingBoardState, action)) return false;
+            GameState g = new GameState(updatingBoardState);
+            g.applyAction(action);
+            updatingBoardState = g.toString();
+        }
+        return true;
     }
 
     /**

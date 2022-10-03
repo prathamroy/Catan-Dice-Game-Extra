@@ -87,6 +87,8 @@ public class GameState {
             Building newBuilding = p.stringToBuildings(build).get(0);
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
+                case 'C'->{
+                }
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
