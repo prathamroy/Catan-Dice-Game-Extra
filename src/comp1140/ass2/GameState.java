@@ -8,19 +8,24 @@ public class GameState {
     private Player x;
     private ArrayList<String> splits;
 
-    private String boardState;
+    private Player currentPlayer;
+    private Player waitingPlayer;
+
 
     GameState(){}
 
     public GameState(String boardState){
-        this.boardState = boardState;
         splits = splitBoardState(boardState);
         if(getTurn().charAt(0) == 'W'){
             w = new Player(splits.get(1), getTurn(), splits.get(3));
             x = new Player(splits.get(2), splits.get(4));
+            currentPlayer =w;
+            waitingPlayer = x;
         }else{
             w = new Player(splits.get(1), splits.get(3));
             x = new Player(splits.get(2), getTurn(), splits.get(4));
+            currentPlayer =x;
+            waitingPlayer =w;
         }
     }
 
@@ -158,5 +163,12 @@ public class GameState {
             x.setLargestArmy(true);
         }
         return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + w.getScore() + x.getScore();
+    }
+
+    public void nextTurn(){
+        Player oldCurrentPlayer = currentPlayer;
+        Player oldWaitingPlayer = waitingPlayer;
+        waitingPlayer = oldCurrentPlayer;
+        currentPlayer = oldWaitingPlayer;
     }
 }

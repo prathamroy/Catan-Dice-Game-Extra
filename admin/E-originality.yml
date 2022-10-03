@@ -21,8 +21,7 @@ declaration: >-
 # Add as many "url+licence+comment" entries as necessary
 # (or remove it altogether if you haven't used any external assets)
 assets:
-  - brick-pile.png, cash.png, folded-paper.png, honeycomb.png, rolled-cloth.png, sheep.png, stone-pile.png, wheat.png, wood-pile.png
-  - comment: Settlers of Catan Icons
+  - comment: Settlers of Catan Icons (brick-pile.png, cash.png, folded-paper.png, honeycomb.png, rolled-cloth.png, sheep.png, stone-pile.png, wheat.png, wood-pile.png)
     url: https://game-icons.net/tags/catan.html
     licence: CC BY 2.0
 
