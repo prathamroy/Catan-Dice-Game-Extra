@@ -456,7 +456,11 @@ public class CatanDiceExtra {
      */
     public static String applyActionSequence(String boardState, String[] actionSequence) {
         // FIXME: Task 10b
-        return null;
+        GameState g = new GameState(boardState);
+        for (String action : actionSequence) {
+            g.applyAction(action);
+        }
+        return g.toString();
     }
 
     /**
@@ -503,6 +507,8 @@ public class CatanDiceExtra {
      */
     public static String[][] generateAllPossibleActionSequences(String boardState) {
         // FIXME: Task 12
+//        GameState g = new GameState(boardState);
+//        if (boardState == ExampleGames.EMPTY_BOARD_STATE) {return }
         return null;
     }
 
