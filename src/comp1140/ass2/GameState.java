@@ -1,7 +1,6 @@
 package comp1140.ass2;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.*;
 
 public class GameState {
     private Player w;
@@ -11,8 +10,144 @@ public class GameState {
     private Player currentPlayer;
     private Player waitingPlayer;
 
+    public LinkedHashMap<String, LinkedHashSet<String>> adjacencyMap = new LinkedHashMap<>();
 
-    GameState(){}
+    public HashSet<String> allRoads = new HashSet<>();
+
+    public HashSet<String> coastalRoads = new HashSet<>();
+
+    GameState(){
+        ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
+        allNodes.add(new ArrayList<>(Arrays.asList("00", "01", "02")));
+        allNodes.add(new ArrayList<>(Arrays.asList("03", "04", "05", "06")));
+        allNodes.add(new ArrayList<>(Arrays.asList("07", "08", "09", "10")));
+        allNodes.add(new ArrayList<>(Arrays.asList("11", "12", "13", "14", "15")));
+        allNodes.add(new ArrayList<>(Arrays.asList("16", "17", "18", "19", "20")));
+        allNodes.add(new ArrayList<>(Arrays.asList("21", "22", "23", "24", "25", "26")));
+        allNodes.add(new ArrayList<>(Arrays.asList("27", "28", "29", "30", "31", "32")));
+        allNodes.add(new ArrayList<>(Arrays.asList("33", "34", "35", "36", "37")));
+        allNodes.add(new ArrayList<>(Arrays.asList("38", "39", "40", "41", "42")));
+        allNodes.add(new ArrayList<>(Arrays.asList("43", "44", "45", "46")));
+        allNodes.add(new ArrayList<>(Arrays.asList("47", "48", "49", "50")));
+        allNodes.add(new ArrayList<>(Arrays.asList("51", "52", "53")));
+
+        for (int i = 0; i < 12; i++) {
+            for (int j = 0; j < allNodes.get(i).size(); j++) {
+                if ((i % 2 == 1 & i != 11) | (i % 2 == 0 & j == 0)) {
+                    LinkedHashSet<String> ijList = new LinkedHashSet<>();
+                    if (adjacencyMap.get(allNodes.get(i).get(j)) != null) {
+                        ijList = adjacencyMap.get(allNodes.get(i).get(j));
+                    }
+                    ijList.add(allNodes.get(i+1).get(j));
+                    adjacencyMap.put(allNodes.get(i).get(j), ijList);
+
+
+                    LinkedHashSet<String> list = new LinkedHashSet<>();
+                    if (adjacencyMap.get(allNodes.get(i+1).get(j)) != null) {
+                        list = adjacencyMap.get(allNodes.get(i+1).get(j));
+                    }
+                    list.add(allNodes.get(i).get(j));
+                    adjacencyMap.put(allNodes.get(i+1).get(j), list);
+                }
+                if (i % 2 == 0) {
+                    if (i/2 < 3) {
+                        LinkedHashSet<String> ijList = new LinkedHashSet<>();
+                        if (adjacencyMap.get(allNodes.get(i).get(j)) != null) {
+                            ijList = adjacencyMap.get(allNodes.get(i).get(j));
+                        }
+                        ijList.add(allNodes.get(i+1).get(j));
+                        ijList.add(allNodes.get(i+1).get(j+1));
+                        adjacencyMap.put(allNodes.get(i).get(j), ijList);
+
+
+                        LinkedHashSet<String> rList = new LinkedHashSet<>();
+                        if (adjacencyMap.get(allNodes.get(i+1).get(j)) != null) {
+                            rList = adjacencyMap.get(allNodes.get(i+1).get(j));
+                        }
+                        rList.add(allNodes.get(i).get(j));
+                        adjacencyMap.put(allNodes.get(i+1).get(j), rList);
+
+
+                        LinkedHashSet<String> lList = new LinkedHashSet<>();
+                        if (adjacencyMap.get(allNodes.get(i+1).get(j+1)) != null) {
+                            lList = adjacencyMap.get(allNodes.get(i+1).get(j+1));
+                        }
+                        lList.add(allNodes.get(i).get(j));
+                        adjacencyMap.put(allNodes.get(i+1).get(j+1), lList);
+                    } else {
+                        if (j == allNodes.get(i).size()-1) {
+                            LinkedHashSet<String> ijList = new LinkedHashSet<>();
+                            if (adjacencyMap.get(allNodes.get(i).get(j)) != null) {
+                                ijList = adjacencyMap.get(allNodes.get(i).get(j));
+                            }
+                            ijList.add(allNodes.get(i+1).get(j-1));
+                            adjacencyMap.put(allNodes.get(i).get(j), ijList);
+
+
+                            LinkedHashSet<String> list = new LinkedHashSet<>();
+                            if (adjacencyMap.get(allNodes.get(i+1).get(j-1)) != null) {
+                                list = adjacencyMap.get(allNodes.get(i+1).get(j-1));
+                            }
+                            list.add(allNodes.get(i).get(j));
+                            adjacencyMap.put(allNodes.get(i+1).get(j-1), list);
+                        } else {
+                            if (j != 0) {
+                                LinkedHashSet<String> ijList = new LinkedHashSet<>();
+                                if (adjacencyMap.get(allNodes.get(i).get(j)) != null) {
+                                    ijList = adjacencyMap.get(allNodes.get(i).get(j));
+                                }
+                                ijList.add(allNodes.get(i+1).get(j-1));
+                                ijList.add(allNodes.get(i+1).get(j));
+                                adjacencyMap.put(allNodes.get(i).get(j), ijList);
+
+
+                                LinkedHashSet<String> rList = new LinkedHashSet<>();
+                                if (adjacencyMap.get(allNodes.get(i+1).get(j-1)) != null) {
+                                    rList = adjacencyMap.get(allNodes.get(i+1).get(j-1));
+                                }
+                                rList.add(allNodes.get(i).get(j));
+                                adjacencyMap.put(allNodes.get(i+1).get(j-1), rList);
+
+
+                                LinkedHashSet<String> lList = new LinkedHashSet<>();
+                                if (adjacencyMap.get(allNodes.get(i+1).get(j)) != null) {
+                                    lList = adjacencyMap.get(allNodes.get(i+1).get(j));
+                                }
+                                lList.add(allNodes.get(i).get(j));
+                                adjacencyMap.put(allNodes.get(i+1).get(j), lList);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Set<String> k = adjacencyMap.keySet();
+        ArrayList<String> keys = new ArrayList<>(k);
+        for (int i = 0; i < 54; i++) {
+            LinkedHashSet<String> n = adjacencyMap.get(keys.get(i));
+            ArrayList<String> nodes = new ArrayList<>(n);
+            for (String node : nodes) {
+                if (Integer.parseInt(keys.get(i)) > Integer.parseInt(node)) {
+                    allRoads.add(node + keys.get(i));
+                } else {
+                    allRoads.add(keys.get(i) + node);
+                }
+            }
+        }
+        for (int i = 0; i < 54; i++) {
+            if (adjacencyMap.get(keys.get(i)).size() == 2) {
+                LinkedHashSet<String> n = adjacencyMap.get(keys.get(i));
+                ArrayList<String> nodes = new ArrayList<>(n);
+                for (String node : nodes) {
+                    if (Integer.parseInt(keys.get(i)) > Integer.parseInt(node)) {
+                        coastalRoads.add(node + keys.get(i));
+                    } else {
+                        coastalRoads.add(keys.get(i) + node);
+                    }
+                }
+            }
+        }
+    }
 
     public GameState(String boardState){
         splits = splitBoardState(boardState);
@@ -171,4 +306,65 @@ public class GameState {
         waitingPlayer = oldCurrentPlayer;
         currentPlayer = oldWaitingPlayer;
     }
+
+    public static void main(String[] args) {
+        System.out.println(new GameState().adjacencyMap);
+        System.out.println(new GameState().allRoads);
+        System.out.println(new GameState().allRoads.size());
+        System.out.println(Arrays.deepToString(new GameState().generateActionSequences("W00WXW00X00")));
+        System.out.println(new GameState().coastalRoads);
+        System.out.println(new GameState().coastalRoads.size());
+    }
+
+    //  all action sequences for start game
+    public String[][] generateActionSequences(String boardState) {
+        //set-up stage
+        if (boardState == ExampleGames.EMPTY_BOARD_STATE) {
+            String[][] buildCRoads = new String[30][];
+            ArrayList<String> roads = new ArrayList<>(coastalRoads);
+            for (int i = 0; i < 30; i++) {
+                buildCRoads[i] = new String[] {"buildR" + roads.get(i)};
+            }
+            return buildCRoads;
+        }
+        return null;
+    }
+
+
+
+//    // returns array list of all roads 5 steps away
+//    public String[][] roads5Away(String firstRoad) {
+//        ArrayList<String> farRoads = new ArrayList<>(coastalRoads);
+//        HashSet<String> badNodes = new HashSet<>();
+//        String node1 = firstRoad.substring(0,2);
+//        String node2 = firstRoad.substring(2,3);
+//
+//        LinkedHashSet<String> cur1 = adjacencyMap.get(node1);
+//        badNodes.add(node1);
+//        for (int i = 0; i < 3; i++) {
+//            for (String node : cur1) {
+//                badNodes.add(node);
+//                cur1 = adjacencyMap.get(node);
+//            }
+//        }
+//
+//        LinkedHashSet<String> cur2 = adjacencyMap.get(node2);
+//        badNodes.add(node2);
+//        for (int i = 0; i < 3; i++) {
+//            for (String node : cur2) {
+//                badNodes.add(node);
+//                cur2 = adjacencyMap.get(node);
+//            }
+//        }
+//        return null;
+//    }
 }
+
+
+
+
+
+
+
+
+
