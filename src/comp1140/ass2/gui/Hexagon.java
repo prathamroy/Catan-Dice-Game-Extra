@@ -20,7 +20,7 @@ public class Hexagon extends Polygon {
             this.getPoints().addAll(new Double[]{p.getX(), p.getY()});
         }
         this.setFill(Paint.valueOf("BLUE"));
-        this.setStroke(Paint.valueOf("BLACK"));
+        this.setStroke(Paint.valueOf("WHITE"));
         this.id = id;
     }
 
