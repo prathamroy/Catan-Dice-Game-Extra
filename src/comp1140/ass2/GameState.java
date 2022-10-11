@@ -179,18 +179,10 @@ public class GameState {
         return x;
     }
     public Player currentPlayer(){
-        if(getTurn().charAt(0) == 'W'){
-            return w;
-        }else{
-            return x;
-        }
+        return currentPlayer;
     }
     public Player waitingPlayer(){
-        if(getTurn().charAt(0) == 'W'){
-            return x;
-        }else{
-            return w;
-        }
+        return waitingPlayer;
     }
     public String getTurn(){
         return splits.get(0);
@@ -219,6 +211,7 @@ public class GameState {
         if(getTurn().charAt(1) == '0'){
             String road = action.substring(5);
             p.addBuilding(w.stringToBuildings(road).get(0));
+            nextTurn();
             return;
         }
 
@@ -264,6 +257,8 @@ public class GameState {
             pResources.put('m', pResources.get('m')-2);
             pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
         }
+        System.out.println(currentPlayer.generateTurn());
+
     }
 
     /**
@@ -308,10 +303,13 @@ public class GameState {
     }
 
     public void nextTurn(){
-        Player oldCurrentPlayer = currentPlayer;
         Player oldWaitingPlayer = waitingPlayer;
-        waitingPlayer = oldCurrentPlayer;
+        waitingPlayer = currentPlayer;
         currentPlayer = oldWaitingPlayer;
+
+
+        System.out.println(currentPlayer);
+        System.out.println(waitingPlayer);
     }
 
 // tests for set up phase

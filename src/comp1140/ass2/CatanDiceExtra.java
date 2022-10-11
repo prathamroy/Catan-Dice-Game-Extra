@@ -429,6 +429,9 @@ public class CatanDiceExtra {
      * @return true if the sequence is executable, false otherwise.
      */
     public static boolean isActionSequenceValid(String boardState, String[] actionSequence) {
+
+        //FIXME: Task 10a
+        //isActionValid needs to be updated for Knights otherwise this logic should be sound.
         String updatingBoardState = boardState;
         for(String action : actionSequence){
             if(!isActionValid(updatingBoardState, action)) return false;

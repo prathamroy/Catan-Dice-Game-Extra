@@ -1,6 +1,8 @@
 package comp1140.ass2.gui;
 
 
+import comp1140.ass2.GameState;
+import gittest.A;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -11,6 +13,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
@@ -36,7 +39,27 @@ public class Viewer extends Application {
      * @param boardState The string representation of the board state.
      */
     void displayState(String boardState) {
+        GameState gameState = new GameState(boardState);
+        int[] columns = new int[]{3,4,5,4,3};
+        double hexHeight = 80;
+        int id = 0;
+        ArrayList<Piece> pieces = new ArrayList<>();
+        for(int i = 0; i < 5; i++){
+            for(int j = 0; j < columns[i]; j++){
+                int startBuffer = Math.abs(5-columns[i]);
+                double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
+                double y = (i+1)*hexHeight*3/2;
+
+                Piece p = new Piece(id, x,y, gameState);
+                root.getChildren().add(p);
+                pieces.add(p);
+                id++;
+            }
         }
+
+        pieces.forEach(piece -> {piece.bringRoadsToFront();});
+
+    }
     /**
      * Create a basic text field for input and a refresh button.
      */
@@ -61,29 +84,12 @@ public class Viewer extends Application {
     public void start(Stage primaryStage) throws Exception {
         primaryStage.setTitle("Board State Viewer");
         Scene scene = new Scene(root, VIEWER_WIDTH, VIEWER_HEIGHT);
+        scene.setFill(Color.SANDYBROWN);
 
         root.getChildren().add(controls);
         makeControls();
-        generateBoard();
 
         primaryStage.setScene(scene);
         primaryStage.show();
-    }
-
-    public void generateBoard(){
-        int[] columns = new int[]{3,4,5,4,3};
-        double hexHeight = 80;
-        int id = 0;
-        for(int i = 0; i < 5; i++){
-            for(int j = 0; j < columns[i]; j++){
-                int startBuffer = Math.abs(5-columns[i]);
-                double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
-                double y = (i+1)*hexHeight*3/2;
-                Hexagon h = new Hexagon( id,x,y);
-                root.getChildren().add(h);
-
-                id++;
-            }
-        }
     }
 }
