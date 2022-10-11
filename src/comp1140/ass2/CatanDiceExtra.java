@@ -507,8 +507,10 @@ public class CatanDiceExtra {
      */
     public static String[][] generateAllPossibleActionSequences(String boardState) {
         // FIXME: Task 12
-//        GameState g = new GameState(boardState);
-//        if (boardState == ExampleGames.EMPTY_BOARD_STATE) {return }
+        GameState g = new GameState(boardState);
+        if (boardState.charAt(1) == 0) {
+            return g.generateSetUpActionSequences(boardState);
+        }
         return null;
     }
 

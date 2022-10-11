@@ -1,5 +1,7 @@
 package comp1140.ass2;
 
+import gittest.A;
+
 import java.util.*;
 
 public class GameState {
@@ -10,11 +12,13 @@ public class GameState {
     private Player currentPlayer;
     private Player waitingPlayer;
 
-    public LinkedHashMap<String, LinkedHashSet<String>> adjacencyMap = new LinkedHashMap<>();
+    private LinkedHashMap<String, LinkedHashSet<String>> adjacencyMap = new LinkedHashMap<>();
 
-    public HashSet<String> allRoads = new HashSet<>();
+    private HashSet<HashSet<String>> allRoads = new HashSet<>();
 
-    public HashSet<String> coastalRoads = new HashSet<>();
+    private HashSet<HashSet<String>> coastalRoads = new HashSet<>();
+
+    private ArrayList<String> orderedCoastal = new ArrayList<>();
 
     GameState(){
         ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
@@ -30,6 +34,10 @@ public class GameState {
         allNodes.add(new ArrayList<>(Arrays.asList("43", "44", "45", "46")));
         allNodes.add(new ArrayList<>(Arrays.asList("47", "48", "49", "50")));
         allNodes.add(new ArrayList<>(Arrays.asList("51", "52", "53")));
+
+        orderedCoastal = new ArrayList<>(Arrays.asList("00", "04", "01", "05", "02", "06", "10", "15", "20", "26",
+                                                       "32", "37", "42", "46", "50", "53", "49", "52", "48", "51",
+                                                       "47", "43", "38", "33", "27", "21", "16", "11", "07", "03"));
 
         for (int i = 0; i < 12; i++) {
             for (int j = 0; j < allNodes.get(i).size(); j++) {
@@ -123,15 +131,15 @@ public class GameState {
         }
         Set<String> k = adjacencyMap.keySet();
         ArrayList<String> keys = new ArrayList<>(k);
+
         for (int i = 0; i < 54; i++) {
             LinkedHashSet<String> n = adjacencyMap.get(keys.get(i));
             ArrayList<String> nodes = new ArrayList<>(n);
             for (String node : nodes) {
-                if (Integer.parseInt(keys.get(i)) > Integer.parseInt(node)) {
-                    allRoads.add(node + keys.get(i));
-                } else {
-                    allRoads.add(keys.get(i) + node);
-                }
+                    HashSet<String> road = new HashSet<>();
+                    road.add(node);
+                    road.add(keys.get(i));
+                    allRoads.add(road);
             }
         }
         for (int i = 0; i < 54; i++) {
@@ -139,11 +147,10 @@ public class GameState {
                 LinkedHashSet<String> n = adjacencyMap.get(keys.get(i));
                 ArrayList<String> nodes = new ArrayList<>(n);
                 for (String node : nodes) {
-                    if (Integer.parseInt(keys.get(i)) > Integer.parseInt(node)) {
-                        coastalRoads.add(node + keys.get(i));
-                    } else {
-                        coastalRoads.add(keys.get(i) + node);
-                    }
+                    HashSet<String> road = new HashSet<>();
+                    road.add(node);
+                    road.add(keys.get(i));
+                    coastalRoads.add(road);
                 }
             }
         }
@@ -307,57 +314,68 @@ public class GameState {
         currentPlayer = oldWaitingPlayer;
     }
 
+// tests for set up phase
     public static void main(String[] args) {
         System.out.println(new GameState().adjacencyMap);
         System.out.println(new GameState().allRoads);
-        System.out.println(new GameState().allRoads.size());
-        System.out.println(Arrays.deepToString(new GameState().generateActionSequences("W00WXW00X00")));
         System.out.println(new GameState().coastalRoads);
-        System.out.println(new GameState().coastalRoads.size());
+        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("W00WXW00X00")));
+        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR0104XW00X00")));
+        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4952XW00X00")));
+        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4650XW00X00")));
     }
 
     //  all action sequences for start game
-    public String[][] generateActionSequences(String boardState) {
+    public String[][] generateSetUpActionSequences(String boardState) {
         //set-up stage
-        if (boardState == ExampleGames.EMPTY_BOARD_STATE) {
-            String[][] buildCRoads = new String[30][];
-            ArrayList<String> roads = new ArrayList<>(coastalRoads);
-            for (int i = 0; i < 30; i++) {
-                buildCRoads[i] = new String[] {"buildR" + roads.get(i)};
+        ArrayList<String> roads = new ArrayList<>();
+        for (HashSet<String> road : coastalRoads) {
+            ArrayList<String> r = new ArrayList<>(road);
+            if (Integer.parseInt(r.get(0)) < Integer.parseInt(r.get(1))) {
+                roads.add(r.get(0) + r.get(1));
+            } else {
+                roads.add(r.get(1) + r.get(0));
             }
-            return buildCRoads;
+        }
+        if (boardState.charAt(0) == 'W') {
+            String[][] buildRoads = new String[30][];
+            for (int i = 0; i < 30; i++) {
+                buildRoads[i] = new String[] {"buildR" + roads.get(i)};
+            }
+            return buildRoads;
+        }
+        if (boardState.charAt(0) == 'X') {
+            ArrayList<String> badNodes = badNodes(boardState.substring(5, 9));
+            for (String badNode : badNodes) {
+                roads.removeIf(c -> c.substring(0, 2).equals(badNode) | c.substring(2, 4).equals(badNode));
+            }
+            System.out.println(roads);
+            String[][] buildRoads = new String[19][];
+            for (int i = 0; i < 19; i++) {
+                buildRoads[i] = new String[] {"buildR" + roads.get(i)};
+            }
+            return buildRoads;
         }
         return null;
     }
 
 
 
-//    // returns array list of all roads 5 steps away
-//    public String[][] roads5Away(String firstRoad) {
-//        ArrayList<String> farRoads = new ArrayList<>(coastalRoads);
-//        HashSet<String> badNodes = new HashSet<>();
-//        String node1 = firstRoad.substring(0,2);
-//        String node2 = firstRoad.substring(2,3);
-//
-//        LinkedHashSet<String> cur1 = adjacencyMap.get(node1);
-//        badNodes.add(node1);
-//        for (int i = 0; i < 3; i++) {
-//            for (String node : cur1) {
-//                badNodes.add(node);
-//                cur1 = adjacencyMap.get(node);
-//            }
-//        }
-//
-//        LinkedHashSet<String> cur2 = adjacencyMap.get(node2);
-//        badNodes.add(node2);
-//        for (int i = 0; i < 3; i++) {
-//            for (String node : cur2) {
-//                badNodes.add(node);
-//                cur2 = adjacencyMap.get(node);
-//            }
-//        }
-//        return null;
-//    }
+    // returns array list of all nodes not distance 5 apart from road
+    public ArrayList<String> badNodes(String firstRoad) {
+        String node1 = firstRoad.substring(0,2);
+        String node2 = firstRoad.substring(2,4);
+        int i = Math.min(orderedCoastal.indexOf(node1), orderedCoastal.indexOf(node2));
+        ArrayList<String> badNodes = new ArrayList<>();
+        for (int j = i-4; j < i + 6; j++) {
+            if (j % orderedCoastal.size() < 0) {
+                badNodes.add(orderedCoastal.get(j % orderedCoastal.size()+orderedCoastal.size()));
+            } else {
+                badNodes.add(orderedCoastal.get(j % orderedCoastal.size()));
+            }
+        }
+        return badNodes;
+    }
 }
 
 
