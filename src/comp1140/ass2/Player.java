@@ -117,7 +117,10 @@ public class Player {
     public void setResources(LinkedHashMap<Character, Integer> resources) {
         this.resources = resources;
     }
-public String generateTurn(){
+    public String generateTurn(){
+        if(this.turn == null){
+            return String.valueOf(name);
+        }
       return name + this.turn.substring(1,3) + resourcesToString();
     }
 
