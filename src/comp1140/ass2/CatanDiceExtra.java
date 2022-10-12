@@ -255,11 +255,10 @@ public class CatanDiceExtra {
         //Action isn't well formed
         if(!isActionWellFormed(action)) return false;
         GameState gameState = new GameState(boardState);
-        char player = boardState.charAt(0);
-        String playerState = (player == 'W') ? gameState.getPlayerWState() : gameState.getPlayerXState();
         Player p = gameState.currentPlayer();
-        String enemyState = (player == 'W') ? gameState.getPlayerXState() : gameState.getPlayerWState();
+        String playerState = p.toString();
         Player e = gameState.waitingPlayer();
+        String enemyState = e.toString();
         boolean isSetup = (gameState.getTurn().charAt(1) == '0');
         Map<Character, Integer> resourceMap = p.getResources();
 
@@ -269,35 +268,49 @@ public class CatanDiceExtra {
             //Get resources in action
             String actionResources = action.substring(4);
             for(char c : actionResources.toCharArray()){
-                if(!resourceMap.containsKey(c)) return false;
-                if(resourceMap.get(c) <= 0) return false;
-                resourceMap.put(c, resourceMap.get(c)-1);
+                if(resourceMap.getOrDefault(c, 0) <= 0) return false;
+                resourceMap.put(c, resourceMap.getOrDefault(c, 0)-1);
             }
         }else if(action.startsWith("build")){
             String building = action.substring(5);
-            if(building.length() <= 2) return false;
+            if(building.length() <=1)return false;
             char type = building.charAt(0);
+            if(building.length() == 2 && type!='C') return false;
             //Setup phase
             if(playerState.length() == 1 && type != 'R') return false;
             //Check building hasn't been built by player
             if(playerState.substring(1).contains(building)) return false;
             //Check building hasn't been a built by enemy
             if(enemyState.substring(1).contains(building)) return false;
-            int loc =  10 * Integer.parseInt(String.valueOf(building.charAt(1))) + Integer.parseInt(String.valueOf(building.charAt(2)));
+            int loc = Integer.parseInt(String.valueOf(building.charAt(1)));
+            if(type != 'C'){
+                loc =  10 * loc + Integer.parseInt(String.valueOf(building.charAt(2)));
+            }
             ArrayList<Integer> settlements = new ArrayList<>(Arrays.asList(0, 1, 2, 7, 8, 9, 10, 16,17,18,19,20,33,34,35,36,37,43,44,45,46,51,52,53));
             switch (type){
                 case 'C':
+                    boolean hasEnoughResources = false;
+                    for(Character c : resourceMap.keySet()) {
+                        if (resourceMap.getOrDefault(c, 0) >= 6) {
+                            hasEnoughResources = true;
+                            break;
+                        }
+                    }
+                    if(!hasEnoughResources) return false;
                     if(isSetup) return false;
                     break;
                 case 'K':
                     if(resourceMap.getOrDefault('o', 0) < 1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1) return false;
-                    //TODO: Check that Knight has bordering road / settlement
                     boolean hasBorderingRoad = false;
-//                    for(int roadLoc :  borderRoads[loc]){
-//                        if(p.hasRoadToPoint(roadLoc)) hasBorderingRoad = true;
-//                        break;
-//                    }
-//                    if(!hasBorderingRoad) return false;
+                    for(String road : gameState.borderingRoads(loc)){
+                        int roadFrom = 10* Integer.parseInt(String.valueOf(road.charAt(0))) + Integer.parseInt(String.valueOf(road.charAt(1)));
+                        int roadTo = 10* Integer.parseInt(String.valueOf(road.charAt(2))) + Integer.parseInt(String.valueOf(road.charAt(3)));
+                        if(p.hasBuilding(Building.BuildingType.ROAD, roadFrom, roadTo)) {
+                            hasBorderingRoad = true;
+                            break;
+                        }
+                    }
+                    if(!hasBorderingRoad) return false;
                     break;
                 case 'R':
                     int destination =  10 * Integer.parseInt(String.valueOf(building.charAt(3))) + Integer.parseInt(String.valueOf(building.charAt(4)));
@@ -308,7 +321,6 @@ public class CatanDiceExtra {
                             //Roads too close in setup
                             if(Math.abs(road.getLocation() - loc) < 5 || Math.abs(road.getLocation() - destination) < 5) return false;
                             if(Math.abs(road.getDestination() - loc) < 5 || Math.abs(road.getDestination() - destination) < 5) return false;
-
                         }
                     }else{
                         //Not enough resources
@@ -432,12 +444,10 @@ public class CatanDiceExtra {
 
         //FIXME: Task 10a
         //isActionValid needs to be updated for Knights otherwise this logic should be sound.
-        String updatingBoardState = boardState;
+        GameState g = new GameState(boardState);
         for(String action : actionSequence){
-            if(!isActionValid(updatingBoardState, action)) return false;
-            GameState g = new GameState(updatingBoardState);
+            if(!isActionValid(g.toString(), action)) return false;
             g.applyAction(action);
-            updatingBoardState = g.toString();
         }
         return true;
     }
@@ -532,7 +542,10 @@ public class CatanDiceExtra {
      */
     public static String[] generateAction(String boardState) {
         // FIXME: Task 13
+        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+        Random r = new Random();
+        int i = r.nextInt(0, allPossible.length-1);
+        return allPossible[i];
         // FIXME: Task 14 Implement a "smart" generateAction()
-        return null;
     }
 }
