@@ -30,7 +30,6 @@ public class Hexagon extends Polygon {
         Paint timberColour = Color.web("#475835");
         Paint brickColour = Color.web("#A5400F");
         Paint grainColour = Color.web("#CCAD19");
-        System.out.println(type);
         switch (type){
             case 'o' ->{this.setFill(oreColour);}
             case 'w' ->{this.setFill(woolColour);}

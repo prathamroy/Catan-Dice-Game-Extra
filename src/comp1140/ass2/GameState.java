@@ -257,7 +257,6 @@ public class GameState {
             pResources.put('m', pResources.get('m')-2);
             pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
         }
-        System.out.println(currentPlayer.generateTurn());
 
     }
 
@@ -306,22 +305,18 @@ public class GameState {
         Player oldWaitingPlayer = waitingPlayer;
         waitingPlayer = currentPlayer;
         currentPlayer = oldWaitingPlayer;
-
-
-        System.out.println(currentPlayer);
-        System.out.println(waitingPlayer);
     }
 
 // tests for set up phase
-    public static void main(String[] args) {
-        System.out.println(new GameState().adjacencyMap);
-        System.out.println(new GameState().allRoads);
-        System.out.println(new GameState().coastalRoads);
-        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("W00WXW00X00")));
-        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR0104XW00X00")));
-        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4952XW00X00")));
-        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4650XW00X00")));
-    }
+//    public static void main(String[] args) {
+//        System.out.println(new GameState().adjacencyMap);
+//        System.out.println(new GameState().allRoads);
+//        System.out.println(new GameState().coastalRoads);
+//        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("W00WXW00X00")));
+//        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR0104XW00X00")));
+//        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4952XW00X00")));
+//        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4650XW00X00")));
+//    }
 
     //  all action sequences for start game
     public String[][] generateSetUpActionSequences(String boardState) {
@@ -347,7 +342,6 @@ public class GameState {
             for (String badNode : badNodes) {
                 roads.removeIf(c -> c.substring(0, 2).equals(badNode) | c.substring(2, 4).equals(badNode));
             }
-            System.out.println(roads);
             String[][] buildRoads = new String[19][];
             for (int i = 0; i < 19; i++) {
                 buildRoads[i] = new String[] {"buildR" + roads.get(i)};
