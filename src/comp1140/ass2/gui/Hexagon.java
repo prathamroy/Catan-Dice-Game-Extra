@@ -2,6 +2,7 @@ package comp1140.ass2.gui;
 
 import gittest.A;
 import javafx.geometry.Point2D;
+import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Polygon;
 
@@ -10,22 +11,34 @@ import java.util.ArrayList;
 public class Hexagon extends Polygon {
     final int id;
     final double height = 80;
-    ArrayList<Point2D> vertexPoints = new ArrayList<>();
+    final char type;
 
-    Hexagon(int id, double x, double y){
+    Hexagon(int id, double x, double y, Character type){
         this.setLayoutX(x);
         this.setLayoutY(y);
-        vertexPoints = generatePoints();
-        for(Point2D p : vertexPoints){
+        this.id = id;
+        this.type = type;
+        for(Point2D p : generatePoints()){
             this.getPoints().addAll(new Double[]{p.getX(), p.getY()});
         }
-        this.setFill(Paint.valueOf("BLUE"));
-        this.setStroke(Paint.valueOf("WHITE"));
-        this.id = id;
+        generateBackground();
     }
 
-    public ArrayList<Point2D> getVertices(){
-        return vertexPoints;
+    public void generateBackground(){
+        Paint oreColour = Color.web("#343C3E");
+        Paint woolColour = Color.web("#9CCB79");
+        Paint timberColour = Color.web("#475835");
+        Paint brickColour = Color.web("#A5400F");
+        Paint grainColour = Color.web("#CCAD19");
+        System.out.println(type);
+        switch (type){
+            case 'o' ->{this.setFill(oreColour);}
+            case 'w' ->{this.setFill(woolColour);}
+            case 't' ->{this.setFill(timberColour);}
+            case 'b' ->{this.setFill(brickColour);}
+            case 'g' ->{this.setFill(grainColour);}
+            default -> {this.setFill(Paint.valueOf("GRAY"));}
+        }
     }
 
     public double getWidth(){

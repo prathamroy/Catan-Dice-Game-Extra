@@ -1,22 +1,46 @@
 package comp1140.ass2.gui;
 
-import javafx.scene.Group;
+import javafx.scene.effect.ColorAdjust;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 
 
-public class Knight extends Group {
+public class Knight extends ImageView {
     private final int id;
+    private final char owner;
 
-    private final boolean isBuilt;
+    private final boolean isUsed;
 
-    private final Character type;
-
-    Knight(int id, boolean isBuilt, Character type){
-        Loader l = new Loader();
+    Knight(int id,  char owner, boolean isUsed){
+        super(new Image("file:assets/knight.png"));
         this.id = id;
-        this.isBuilt = isBuilt;
-        this.type = type;
+        this.isUsed = isUsed;
+        this.owner = owner;
+        this.setLayoutX(0);
+        this.setLayoutY(0);
+        this.setTranslateX(-20);
+        this.setPreserveRatio(true);
+        this.setFitWidth(40);
+        ColorAdjust adjustment = new ColorAdjust();
 
-        ImageView v = new ImageView(l.getKnight());
+
+        if(owner == 'w'){
+            if(isUsed){
+                adjustment.setHue(225);
+                adjustment.setSaturation(50);
+            }else{
+                adjustment.setHue(240);
+                adjustment.setSaturation(100);
+            }
+        }else{
+            if(isUsed){
+                adjustment.setHue(0);
+                adjustment.setSaturation(62);
+            }else{
+                adjustment.setHue(0);
+                adjustment.setSaturation(100);
+            }
+        }
+        this.setEffect(adjustment);
     }
 }

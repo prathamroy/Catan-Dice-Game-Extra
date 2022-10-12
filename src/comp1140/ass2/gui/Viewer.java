@@ -39,26 +39,28 @@ public class Viewer extends Application {
      * @param boardState The string representation of the board state.
      */
     void displayState(String boardState) {
+        final Group roadLayer = new Group();
         GameState gameState = new GameState(boardState);
         int[] columns = new int[]{3,4,5,4,3};
         double hexHeight = 80;
         int id = 0;
-        ArrayList<Piece> pieces = new ArrayList<>();
         for(int i = 0; i < 5; i++){
             for(int j = 0; j < columns[i]; j++){
                 int startBuffer = Math.abs(5-columns[i]);
                 double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
                 double y = (i+1)*hexHeight*3/2;
 
-                Piece p = new Piece(id, x,y, gameState);
+                Piece p = new Piece(id, x,y, roadLayer, gameState);
                 root.getChildren().add(p);
-                pieces.add(p);
                 id++;
             }
         }
+        root.getChildren().add(roadLayer);
+        roadLayer.toFront();
 
-        pieces.forEach(piece -> {piece.bringRoadsToFront();});
-
+        Castles castles = new Castles(gameState);
+        root.getChildren().add(castles);
+        castles.toFront();
     }
     /**
      * Create a basic text field for input and a refresh button.

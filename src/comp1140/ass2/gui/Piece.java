@@ -3,7 +3,8 @@ package comp1140.ass2.gui;
 import comp1140.ass2.Building;
 import comp1140.ass2.GameState;
 import javafx.scene.Group;
-import javafx.scene.paint.Paint;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 import java.util.ArrayList;
 
@@ -21,24 +22,48 @@ public class Piece extends Group {
     private final double x;
     private final double y;
 
-    Building knight;
+    private final Group roadLayer;
 
 
-    Piece(int id, double x, double y, GameState g){
+
+    Piece(int id, double x, double y, Group roadLayer, GameState g){
         super();
         this.id = id;
         this.x = x;
         this.y = y;
+        this.roadLayer = roadLayer;
         this.setLayoutX(x);
         this.setLayoutY(y);
         gameState =g;
 
-        Hexagon h = new Hexagon(id, 0,0);
+        Hexagon h = new Hexagon(id, 0,0, idToKnightType());
         this.getChildren().add(h);
+
         roads = new ArrayList<>();
         makeRoads();
+        makeTypeIcon();
+        makeKnight();
+
+
     }
-    public void makeRoads(){
+    private void makeKnight(){
+        Knight knight;
+        if(gameState.getW().hasBuilding(Building.BuildingType.UKNIGHT, id)){
+            knight = new Knight(id, 'w',false);
+        }else if(gameState.getW().hasBuilding(Building.BuildingType.KNIGHT, id)){
+            knight = new Knight(id, 'w',true );
+        }else if(gameState.getX().hasBuilding(Building.BuildingType.UKNIGHT, id)){
+            knight = new Knight(id, 'x',false);
+        }else if(gameState.getX().hasBuilding(Building.BuildingType.KNIGHT, id)){
+            knight = new Knight(id, 'x',true);
+        }else{
+            return;
+        }
+        this.getChildren().add(knight);
+        knight.toFront();
+    }
+
+    private void makeRoads(){
         Integer[] roads = idToRoads();
         String[] ids = roadIds();
         for(int i = 0; i< roads.length; i++){
@@ -56,18 +81,32 @@ public class Piece extends Group {
                 colour = "RED";
             }
 
-            Road r = new Road(roadId,85*Math.sin(k*Math.PI/3), -85*Math.cos(k*Math.PI/3), angle, colour);
+            Road r = new Road(roadId,x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), angle, colour);
 
-            this.getChildren().add(r);
+            roadLayer.getChildren().add(r);
             r.toFront();
             this.roads.add(r);
         }
     }
+    private void makeTypeIcon() {
+            String imageUrl = "file:assets/";
+            switch (idToKnightType()){
+                case 'w'->{imageUrl+="sheep.png";}
+                case 't'->{imageUrl+="wood-pile.png";}
+                case 'b'->{imageUrl+="brick-pile.png";}
+                case 'o'->{imageUrl+="stone-pile.png";}
+                default -> {imageUrl+="folded-paper.png";}
+            }
+            Image image = new Image(imageUrl);
+            ImageView imageView = new ImageView(image);
+            imageView.setFitHeight(50);
+            imageView.setFitWidth(50);
+            imageView.setTranslateX(-25);
 
-    void bringRoadsToFront(){
-        for(Road r : roads){
-            r.toFront();
-        }
+            imageView.setLayoutY(-50);
+            this.getChildren().add(imageView);
+            imageView.toFront();
+
     }
 
     public void update(GameState newState){
@@ -75,12 +114,14 @@ public class Piece extends Group {
 
     }
 
+
+
     private Character idToKnightType(){
         Character[] typesOfSquare = new Character[]{
                 'w','g','o',
-                'o','b','l','w',
-                'g','l','?','b',
-                'w','b','l','o',
+                'o','b','t','w',
+                'g','t','?','b', 'g',
+                'w','b','t','o',
                 'o','g','w'
         };
         return typesOfSquare[id];

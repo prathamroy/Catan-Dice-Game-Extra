@@ -5,9 +5,9 @@ import javafx.scene.image.Image;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 
-public class Loader {
+class Loader {
     Image knightImage;
-    Loader(){
+     Loader(){
         try {
             loadKnight();
         }catch (FileNotFoundException e){

@@ -53,10 +53,9 @@ public class Game extends Application {
                 double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
                 double y = (i+1)*hexHeight*3/2;
 
-                Piece p = new Piece(id, x,y, gameState);
+                Piece p = new Piece(id, x,y, new Group(), gameState);
                 pieces.add(p);
                 root.getChildren().add(p);
-                p.toFront();
                 id++;
             }
         }
