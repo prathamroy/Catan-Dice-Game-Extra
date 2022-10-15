@@ -468,11 +468,14 @@ public class CatanDiceExtra {
      * @return string representation of the new board state
      */
     public static String applyActionSequence(String boardState, String[] actionSequence) {
+        if(actionSequence.length == 0){
+            GameState g= new GameState(boardState);
+            g.nextTurn();
+            return g.toString();
+        }
         // FIXME: Task 10b
         GameState g = new GameState(boardState);
-        for (String action : actionSequence) {
-            g.applyAction(action);
-        }
+        g.applyActionSequence(actionSequence);
         return g.toString();
     }
 

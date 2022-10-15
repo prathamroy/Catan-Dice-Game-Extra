@@ -20,6 +20,7 @@ public class Player {
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = new LinkedHashMap<>();
+        System.out.println("CONSTRUCTOR 1");
     }
     Player(String playerState, int points){
         name = playerState.charAt(0);
@@ -54,6 +55,7 @@ public class Player {
     public int getPoints() {
         return points;
     }
+
 
     public String getScore(){
         String formattedPoints = (this.points >=10) ? String.valueOf(this.points) : "0" + this.points;
@@ -114,14 +116,10 @@ public class Player {
         return resources;
     }
 
-    public void setResources(LinkedHashMap<Character, Integer> resources) {
-        this.resources = resources;
-    }
-    public String generateTurn(){
-        if(this.turn == null){
-            return String.valueOf(name);
-        }
-      return name + this.turn.substring(1,3) + resourcesToString();
+    public void setResources(LinkedHashMap<Character, Integer> resourceMap) {
+        this.resources = resourceMap;
+//        System.out.println("setResources: " + resources);
+
     }
 
     public ArrayList<Building> getBuildings() {
@@ -147,6 +145,20 @@ public class Player {
            }else{
                buildings.add(b);
            }
+        }
+    }
+
+    public void removeBuilding(Building b){
+        int toRemove =-1;
+        for(int i = 0; i < buildings.size(); i++){
+            Building building= buildings.get(i);
+            if(building.getType().equals(b.getType()) && building.getLocation() == b.getLocation()){
+                toRemove = i;
+                break;
+            }
+        }
+        if(toRemove != -1){
+            buildings.remove(toRemove);
         }
     }
 
@@ -284,8 +296,11 @@ public class Player {
     }
 
     public void setLargestArmy(boolean hasLargest){
-        if(hasLargestArmy && !hasLargest){ this.points-=2;}
-        else if(!hasLargestArmy && hasLargest){this.points += 2;}
+        if(hasLargestArmy && !hasLargest){
+            this.points-=2;
+        } else if(!hasLargestArmy && hasLargest){
+            this.points += 2;
+        }
         hasLargestArmy = hasLargest;
     }
 
