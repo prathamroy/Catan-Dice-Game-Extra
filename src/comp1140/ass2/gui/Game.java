@@ -44,21 +44,21 @@ public class Game extends Application {
 
 
     public void generateBoard(){
-        int[] columns = new int[]{3,4,5,4,3};
-        double hexHeight = 80;
-        int id = 0;
-        for(int i = 0; i < 5; i++){
-            for(int j = 0; j < columns[i]; j++){
-                int startBuffer = Math.abs(5-columns[i]);
-                double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
-                double y = (i+1)*hexHeight*3/2;
-
-                Piece p = new Piece(id, x,y, new Group(), gameState);
-                pieces.add(p);
-                root.getChildren().add(p);
-                id++;
-            }
-        }
+//        int[] columns = new int[]{3,4,5,4,3};
+//        double hexHeight = 80;
+//        int id = 0;
+//        for(int i = 0; i < 5; i++){
+//            for(int j = 0; j < columns[i]; j++){
+//                int startBuffer = Math.abs(5-columns[i]);
+//                double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
+//                double y = (i+1)*hexHeight*3/2;
+//
+//                Piece p = new Piece(id, x,y, new Group(), gameState, );
+//                pieces.add(p);
+//                root.getChildren().add(p);
+//                id++;
+//            }
+//        }
     }
 
     void updateBoard(){

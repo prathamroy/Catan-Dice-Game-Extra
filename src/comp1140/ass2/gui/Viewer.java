@@ -40,6 +40,7 @@ public class Viewer extends Application {
      */
     void displayState(String boardState) {
         final Group roadLayer = new Group();
+        final Group settlementsLayer = new Group();
         GameState gameState = new GameState(boardState);
         int[] columns = new int[]{3,4,5,4,3};
         double hexHeight = 80;
@@ -50,13 +51,16 @@ public class Viewer extends Application {
                 double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
                 double y = (i+1)*hexHeight*3/2;
 
-                Piece p = new Piece(id, x,y, roadLayer, gameState);
+                Piece p = new Piece(id, x,y, roadLayer, settlementsLayer, gameState);
                 root.getChildren().add(p);
                 id++;
             }
         }
         root.getChildren().add(roadLayer);
         roadLayer.toFront();
+
+        root.getChildren().add(settlementsLayer);
+        settlementsLayer.toFront();
 
         Castles castles = new Castles(gameState);
         root.getChildren().add(castles);

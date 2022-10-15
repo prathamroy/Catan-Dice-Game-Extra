@@ -24,14 +24,17 @@ public class Piece extends Group {
 
     private final Group roadLayer;
 
+    private final Group settlementsLayer;
 
 
-    Piece(int id, double x, double y, Group roadLayer, GameState g){
+
+    Piece(int id, double x, double y, Group roadLayer, Group settlementsLayer, GameState g){
         super();
         this.id = id;
         this.x = x;
         this.y = y;
         this.roadLayer = roadLayer;
+        this.settlementsLayer = settlementsLayer;
         this.setLayoutX(x);
         this.setLayoutY(y);
         gameState =g;
@@ -43,8 +46,8 @@ public class Piece extends Group {
         makeRoads();
         makeTypeIcon();
         makeKnight();
-
-
+        makeSettlements();
+        makeCities();
     }
     private void makeKnight(){
         Knight knight;
@@ -88,6 +91,32 @@ public class Piece extends Group {
             this.roads.add(r);
         }
     }
+    private void makeSettlements(){
+        for(Integer k : idToSettlements()){
+            Character owner = '?';
+            if(gameState.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+                owner = 'w';
+            }else if(gameState.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+                owner = 'x';
+            }
+            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), idToPositions()[k], Settlement.SettlementType.SETTLEMENT, owner);
+            settlementsLayer.getChildren().add(s);
+        }
+    }
+    private void makeCities(){
+        int k = idToCities();
+        Character owner = '?';
+        if(gameState.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            owner = 'w';
+        }else if(gameState.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            owner = 'x';
+        }
+        if(k!= -1){
+            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), idToPositions()[k], Settlement.SettlementType.CITY, owner);
+            settlementsLayer.getChildren().add(s);
+        }
+    }
+
     private void makeTypeIcon() {
             String imageUrl = "file:assets/";
             switch (idToKnightType()){
@@ -113,8 +142,6 @@ public class Piece extends Group {
         this.gameState = newState;
 
     }
-
-
 
     private Character idToKnightType(){
         Character[] typesOfSquare = new Character[]{
@@ -155,6 +182,77 @@ public class Piece extends Group {
                 new Integer[]{1,2,3},
         };
         return roadsForId[id];
+    }
+
+    private Integer idToCities(){
+        Integer[] citiesForIds = new Integer[]{
+            4, 0, 2,
+            2, 2, 2, -1,
+            -1, 3, 3, 3, -1,
+            3, -1, -1, 3,
+            -1, 3, -1
+        };
+        return citiesForIds[id];
+    }
+
+    private Integer[] idToPositions(){
+        Integer[][] positions = new Integer[][]{
+                //First Row
+                new Integer[]{0, 4, 8, 12, 7, 3},
+                new Integer[]{1, 5, 9, 13, 8, 4},
+                new Integer[]{2, 6, 10, 14, 9, 5},
+                //Second Row
+                new Integer[]{7, 12, 17, 22, 16, 11},
+                new Integer[]{8, 13, 18, 23, 17, 12},
+                new Integer[]{9, 14, 19, 24, 18, 13},
+                new Integer[]{10, 15, 20, 25, 19, 14},
+                //Third Row
+                new Integer[]{16, 22, 28, 33, 27, 21},
+                new Integer[]{17, 23, 29, 34, 28, 22},
+                new Integer[]{18, 24, 30, 35, 29, 23},
+                new Integer[]{19, 25, 31, 36, 30, 24},
+                new Integer[]{20, 26, 32, 37, 31, 25},
+                //Fourth Row
+                new Integer[]{28, 34, 39, 43, 38, 33},
+                new Integer[]{29, 35, 40, 44, 39, 34},
+                new Integer[]{30, 36, 41, 45, 40, 35},
+                new Integer[]{31, 37, 42, 46, 41, 46},
+                //Fifth Row
+                new Integer[]{39, 44, 38, 51, 47, 43},
+                new Integer[]{40, 45, 49, 52, 48, 44},
+                new Integer[]{41, 46, 40, 53, 49, 45}
+        };
+        return positions[id];
+    }
+
+    private Integer[] idToSettlements(){
+        Integer[][] settlementsForIds = new Integer[][]{
+            //First Row
+            new Integer[]{0},
+            new Integer[]{},
+            new Integer[]{0},
+            //Second Row
+            new Integer[]{},
+            new Integer[]{0},
+            new Integer[]{0},
+            new Integer[]{},
+            //Third Row
+            new Integer[]{0,3},
+            new Integer[]{},
+            new Integer[]{},
+            new Integer[]{},
+            new Integer[]{0,3},
+            //Fourth Row
+            new Integer[]{},
+            new Integer[]{},
+            new Integer[]{},
+            new Integer[]{},
+            //Fifth Row
+            new Integer[]{1,3},
+            new Integer[]{1},
+            new Integer[]{3},
+        };
+        return settlementsForIds[id];
     }
 
     public ArrayList<Road> getRoads() {
