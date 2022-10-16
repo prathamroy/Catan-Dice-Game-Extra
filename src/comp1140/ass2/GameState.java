@@ -4,12 +4,14 @@ import gittest.A;
 
 import java.util.*;
 
+import static comp1140.ass2.Player.longestRoad;
+
 public class GameState {
-    private Player w;
-    private Player x;
+    private static Player w;
+    private static Player x;
     private ArrayList<String> splits;
 
-    private Player currentPlayer;
+    private static Player currentPlayer;
     private Player waitingPlayer;
 
     private LinkedHashMap<String, LinkedHashSet<String>> adjacencyMap = new LinkedHashMap<>();
@@ -20,11 +22,11 @@ public class GameState {
 
     private ArrayList<String> orderedCoastal = new ArrayList<>();
 
-    private int numberOfDice;
-    private int rollNumber;
+    private static int numberOfDice;
+    private static int rollNumber;
 
     private boolean hasBuiltInTurn =false;
-    Dice d;
+    static Dice d;
 
     GameState(){
         ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
@@ -198,10 +200,8 @@ public class GameState {
     public String getTurn(){
         return splits.get(0);
     }
-    public String getPlayerWState(){
-        return w.toString();
-    }
-    public String getPlayerXState(){
+    public static String getPlayerWState(){ return w.toString(); }
+    public static String getPlayerXState(){
         return x.toString();
     }
     public String getPlayerWScore(){
@@ -214,7 +214,7 @@ public class GameState {
         return splits;
     }
 
-    String generateTurn(){
+    static String generateTurn(){
         StringBuilder sb = new StringBuilder();
         sb.append(currentPlayer.getName());
         sb.append(numberOfDice);
@@ -282,10 +282,10 @@ public class GameState {
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
-                    if(w.longestRoad() > x.longestRoad() && w.longestRoad() >= 5){
+                    if(longestRoad(getPlayerWState()) > longestRoad(getPlayerXState()) && longestRoad(getPlayerWState()) >= 5){
                         w.setLongestRoad(true);
                         x.setLongestRoad(false);
-                    }else if(x.longestRoad() > w.longestRoad() && x.longestRoad() >=5){
+                    }else if(longestRoad(getPlayerXState()) > longestRoad(getPlayerWState()) && longestRoad(getPlayerXState()) >=5){
                         w.setLongestRoad(false);
                         x.setLongestRoad(true);
                     }
@@ -361,10 +361,10 @@ public class GameState {
     @Override
     public String toString() {
         //Functionality to update score for w and x
-        if(w.longestRoad() > x.longestRoad() && w.longestRoad() >= 5){
+        if(longestRoad(getPlayerWState()) > longestRoad(getPlayerXState()) && longestRoad(getPlayerWState()) >= 5){
             w.setLongestRoad(true);
             x.setLongestRoad(false);
-        }else if(x.longestRoad() > w.longestRoad() && x.longestRoad() >=5){
+        }else if(longestRoad(getPlayerXState()) > longestRoad(getPlayerWState()) && longestRoad(getPlayerXState()) >=5){
             w.setLongestRoad(false);
             x.setLongestRoad(true);
         }
