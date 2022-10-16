@@ -2,12 +2,11 @@ package comp1140.ass2.gui;
 
 import comp1140.ass2.GameState;
 import comp1140.ass2.Player;
+import comp1140.ass2.gui.elements.Piece;
 import javafx.application.Application;
-import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.paint.Color;
-import javafx.scene.transform.Rotate;
 import javafx.stage.Stage;
 
 import java.util.ArrayList;

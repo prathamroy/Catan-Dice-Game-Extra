@@ -1,7 +1,6 @@
-package comp1140.ass2.gui;
+package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.GameState;
-import comp1140.ass2.Player;
 import javafx.scene.Group;
 
 import java.util.LinkedHashMap;
@@ -10,7 +9,7 @@ public class ResourceBar extends Group{
 
     final GameState gameState;
 
-    ResourceBar(double x, double y, GameState g){
+    public ResourceBar(double x, double y, GameState g){
         super();
         this.setLayoutX(x);
         this.setLayoutY(y);

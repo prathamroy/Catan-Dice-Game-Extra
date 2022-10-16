@@ -1,4 +1,4 @@
-package comp1140.ass2.gui;
+package comp1140.ass2.gui.elements;
 
 import gittest.A;
 import javafx.geometry.Point2D;
