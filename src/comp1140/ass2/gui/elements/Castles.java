@@ -1,4 +1,4 @@
-package comp1140.ass2.gui;
+package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.Building;
 import comp1140.ass2.GameState;
@@ -9,9 +9,7 @@ import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 
 public class Castles extends Group {
-
-
-    Castles(GameState g){
+    public Castles(GameState g){
         double[] locs = new double[]{250, 100, 950, 100, 250, 600, 950, 600};
         for(int i = 0; i < 4; i++){
             String colour = "WHITE";

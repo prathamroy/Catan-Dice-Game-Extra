@@ -1,7 +1,8 @@
-package comp1140.ass2.gui;
+package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.Building;
 import comp1140.ass2.GameState;
+import comp1140.ass2.gui.GamePlay;
 import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -15,7 +16,6 @@ public class Piece extends Group {
 
     private int hexHeight =80;
 
-    private GameState gameState;
 
     private final int id;
 
@@ -28,7 +28,8 @@ public class Piece extends Group {
 
 
 
-    Piece(int id, double x, double y, Group roadLayer, Group settlementsLayer, GameState g){
+
+    public Piece(int id, double x, double y, Group roadLayer, Group settlementsLayer){
         super();
         this.id = id;
         this.x = x;
@@ -37,7 +38,6 @@ public class Piece extends Group {
         this.settlementsLayer = settlementsLayer;
         this.setLayoutX(x);
         this.setLayoutY(y);
-        gameState =g;
 
         Hexagon h = new Hexagon(id, 0,0, idToKnightType());
         this.getChildren().add(h);
@@ -50,14 +50,15 @@ public class Piece extends Group {
         makeCities();
     }
     private void makeKnight(){
+        GameState g = GameState.getInstance();
         Knight knight;
-        if(gameState.getW().hasBuilding(Building.BuildingType.UKNIGHT, id)){
+        if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, id)){
             knight = new Knight(id, 'w',false);
-        }else if(gameState.getW().hasBuilding(Building.BuildingType.KNIGHT, id)){
+        }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, id)){
             knight = new Knight(id, 'w',true );
-        }else if(gameState.getX().hasBuilding(Building.BuildingType.UKNIGHT, id)){
+        }else if(g.getX().hasBuilding(Building.BuildingType.UKNIGHT, id)){
             knight = new Knight(id, 'x',false);
-        }else if(gameState.getX().hasBuilding(Building.BuildingType.KNIGHT, id)){
+        }else if(g.getX().hasBuilding(Building.BuildingType.KNIGHT, id)){
             knight = new Knight(id, 'x',true);
         }else{
             return;
@@ -67,6 +68,7 @@ public class Piece extends Group {
     }
 
     private void makeRoads(){
+        GameState g = GameState.getInstance();
         Integer[] roads = idToRoads();
         String[] ids = roadIds();
         for(int i = 0; i< roads.length; i++){
@@ -78,25 +80,25 @@ public class Piece extends Group {
             int to = Integer.parseInt(roadId.substring(2));
             String colour = "WHITE";
 
-            if(gameState.getW().hasBuilding(Building.BuildingType.ROAD, from, to)){
+            if(g.getW().hasBuilding(Building.BuildingType.ROAD, from, to)){
                 colour = "BLUE";
-            }else if(gameState.getX().hasBuilding(Building.BuildingType.ROAD, from, to)){
+            }else if(g.getX().hasBuilding(Building.BuildingType.ROAD, from, to)){
                 colour = "RED";
             }
 
             Road r = new Road(roadId,x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), angle, colour);
-
             roadLayer.getChildren().add(r);
             r.toFront();
             this.roads.add(r);
         }
     }
     private void makeSettlements(){
+        GameState g = GameState.getInstance();
         for(Integer k : idToSettlements()){
             Character owner = '?';
-            if(gameState.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
                 owner = 'w';
-            }else if(gameState.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
                 owner = 'x';
             }
             Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), idToPositions()[k], Settlement.SettlementType.SETTLEMENT, owner);
@@ -104,11 +106,12 @@ public class Piece extends Group {
         }
     }
     private void makeCities(){
+        GameState g = GameState.getInstance();
         int k = idToCities();
         Character owner = '?';
-        if(gameState.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+        if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
             owner = 'w';
-        }else if(gameState.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+        }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
             owner = 'x';
         }
         if(k!= -1){
@@ -121,9 +124,10 @@ public class Piece extends Group {
             String imageUrl = "file:assets/";
             switch (idToKnightType()){
                 case 'w'->{imageUrl+="sheep.png";}
-                case 't'->{imageUrl+="wood-pile.png";}
+                case 'l'->{imageUrl+="wood-pile.png";}
                 case 'b'->{imageUrl+="brick-pile.png";}
                 case 'o'->{imageUrl+="stone-pile.png";}
+                case 'g'->{imageUrl+="wheat.png";}
                 default -> {imageUrl+="folded-paper.png";}
             }
             Image image = new Image(imageUrl);
@@ -138,17 +142,13 @@ public class Piece extends Group {
 
     }
 
-    public void update(GameState newState){
-        this.gameState = newState;
-
-    }
 
     private Character idToKnightType(){
         Character[] typesOfSquare = new Character[]{
                 'w','g','o',
-                'o','b','t','w',
-                'g','t','?','b', 'g',
-                'w','b','t','o',
+                'o','b','l','w',
+                'g','l','?','b', 'g',
+                'w','b','l','o',
                 'o','g','w'
         };
         return typesOfSquare[id];
