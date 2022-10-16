@@ -23,6 +23,8 @@ public class GameState {
     private int numberOfDice;
     private int rollNumber;
 
+    private final static GameState gameState = new GameState("W00WXW00X00");
+
     private boolean hasBuiltInTurn =false;
     Dice d;
 
@@ -180,6 +182,10 @@ public class GameState {
         }
 
         d = new Dice(0, numberOfDice);
+    }
+
+    public static GameState getInstance() {
+        return gameState;
     }
 
     public Player getW() {

@@ -65,6 +65,9 @@ public class Viewer extends Application {
         Castles castles = new Castles(gameState);
         root.getChildren().add(castles);
         castles.toFront();
+
+        ResourceBar b = new ResourceBar(50, 140, gameState);
+        root.getChildren().add(b);
     }
     /**
      * Create a basic text field for input and a refresh button.

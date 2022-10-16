@@ -85,7 +85,6 @@ public class Piece extends Group {
             }
 
             Road r = new Road(roadId,x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), angle, colour);
-
             roadLayer.getChildren().add(r);
             r.toFront();
             this.roads.add(r);
@@ -121,9 +120,10 @@ public class Piece extends Group {
             String imageUrl = "file:assets/";
             switch (idToKnightType()){
                 case 'w'->{imageUrl+="sheep.png";}
-                case 't'->{imageUrl+="wood-pile.png";}
+                case 'l'->{imageUrl+="wood-pile.png";}
                 case 'b'->{imageUrl+="brick-pile.png";}
                 case 'o'->{imageUrl+="stone-pile.png";}
+                case 'g'->{imageUrl+="wheat.png";}
                 default -> {imageUrl+="folded-paper.png";}
             }
             Image image = new Image(imageUrl);
@@ -146,9 +146,9 @@ public class Piece extends Group {
     private Character idToKnightType(){
         Character[] typesOfSquare = new Character[]{
                 'w','g','o',
-                'o','b','t','w',
-                'g','t','?','b', 'g',
-                'w','b','t','o',
+                'o','b','l','w',
+                'g','l','?','b', 'g',
+                'w','b','l','o',
                 'o','g','w'
         };
         return typesOfSquare[id];
