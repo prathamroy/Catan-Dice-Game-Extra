@@ -1,7 +1,9 @@
 package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.Building;
+import comp1140.ass2.CatanDiceExtra;
 import comp1140.ass2.GameState;
+import comp1140.ass2.Player;
 import javafx.scene.Group;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
@@ -9,8 +11,11 @@ import javafx.scene.image.ImageView;
 import javafx.scene.paint.Color;
 
 public class Castles extends Group {
+    final GameState gameState = GameState.getInstance();
     public Castles(GameState g){
-        double[] locs = new double[]{250, 100, 950, 100, 250, 600, 950, 600};
+        double[] locsX = new double[]{950, 950, 250, 250};
+        double[] locsY = new double[]{100, 600, 600, 100};
+
         for(int i = 0; i < 4; i++){
             String colour = "WHITE";
             if(g.getX().hasBuilding(Building.BuildingType.CASTLE, i)){
@@ -20,14 +25,16 @@ public class Castles extends Group {
                 colour = "BLUE";
                 //BLUE
             }
-            Castle c = new Castle(locs[2*i], locs[2*i+1], colour);
+            Castle c = new Castle(Integer.toString(i), locsX[i], locsY[i], colour);
             this.getChildren().add(c);
         }
     }
 
     class Castle extends ImageView{
-        Castle(double x, double y, String colour){
+        final String id;
+        Castle(String id, double x, double y, String colour){
             super(new Image("file:assets/castle.png"));
+            this.id = id;
             this.setX(x);
             this.setY(y);
             this.setTranslateX(-40);
@@ -37,6 +44,20 @@ public class Castles extends Group {
             if(!colour.equals("WHITE")){
                 setTint(colour);
             }
+            this.setOnMouseClicked(e -> {
+                double clickX = e.getX();
+                double clickY = e.getY();
+                Player actingPlayer = gameState.currentPlayer();
+                if(CatanDiceExtra.isActionValid(gameState.toString(), "build"+toString())){
+                    System.out.println("VALID ACTION");
+                    gameState.applyAction("build"+toString());
+                    if (gameState.currentPlayer().getName() == 'W') {
+                        this.setTint("BLUE");
+                    } else {
+                        this.setTint("RED");
+                    }
+                }
+            });
         }
 
         void setTint(String colour){
@@ -49,6 +70,11 @@ public class Castles extends Group {
                 adjust.setSaturation(100);
             }
             this.setEffect(adjust);
+        }
+
+        @Override
+        public String toString() {
+            return "C"+id;
         }
     }
 
