@@ -1,7 +1,9 @@
 package comp1140.ass2;
+import com.sun.media.jfxmedia.events.PlayerStateEvent;
 import comp1140.ass2.gui.Game;
 
 import java.util.*;
+import static comp1140.ass2.Player.longestRoad;
 
 public class CatanDiceExtra {
 
@@ -376,8 +378,15 @@ public class CatanDiceExtra {
      * @return array of contiguous road lengths, one per player.
      */
     public static int[] longestRoad(String boardState) {
-        GameState g = new GameState(boardState);
-        return new int[]{g.getW().longestRoad(), g.getX().longestRoad()};
+        GameState gameState = new GameState(boardState);
+        Player p = gameState.currentPlayer();
+        String playerState = p.toString();
+        Player e = gameState.waitingPlayer();
+        String enemyState = e.toString();
+        if (boardState.charAt(0) == 'W'){
+            return new int[]{Player.longestRoad(playerState),Player.longestRoad(enemyState)};
+        }
+        return new int[]{Player.longestRoad(enemyState),Player.longestRoad(playerState)};
     }
 
     /**
