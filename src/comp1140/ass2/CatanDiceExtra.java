@@ -4,6 +4,8 @@ import comp1140.ass2.gui.Game;
 
 import java.util.*;
 
+
+import static comp1140.ass2.GameState.isStartPhase;
 public class CatanDiceExtra {
 
     /**
@@ -448,8 +450,6 @@ public class CatanDiceExtra {
      * @return true if the sequence is executable, false otherwise.
      */
     public static boolean isActionSequenceValid(String boardState, String[] actionSequence) {
-
-        //FIXME: Task 10a
         //isActionValid needs to be updated for Knights otherwise this logic should be sound.
         GameState g = new GameState(boardState);
         for(String action : actionSequence){
@@ -480,7 +480,6 @@ public class CatanDiceExtra {
             g.nextTurn();
             return g.toString();
         }
-        // FIXME: Task 10b
         GameState g = new GameState(boardState);
         g.applyActionSequence(actionSequence);
         return g.toString();
@@ -530,13 +529,14 @@ public class CatanDiceExtra {
      */
     public static String[][] generateAllPossibleActionSequences(String boardState) {
         // FIXME: Task 12
-        GameState g = new GameState(boardState);
-        if (boardState.charAt(1) == 0) {
-            return g.generateSetUpActionSequences(boardState);
-        } else if (boardState.charAt(1) == 3) {
-            return null;
-        } else {
-            return g.generateRollActionSequences(boardState);
+        if (isStartPhase(boardState)) {
+            return GameState.generateSetUpActionSequences(boardState);
+        }
+        else if (boardState.charAt(2) == 3) {
+            return GameState.generateBuildActionSequences(boardState);
+        }
+        else {
+            return GameState.generateRollActionSequences(boardState);
         }
     }
 

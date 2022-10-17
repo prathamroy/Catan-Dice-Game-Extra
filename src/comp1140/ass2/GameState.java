@@ -4,17 +4,21 @@ import gittest.A;
 
 import java.util.*;
 
+import static comp1140.ass2.CatanDiceExtra.isActionValid;
+import static comp1140.ass2.Player.allRoads;
+import static comp1140.ass2.Player.getRoads;
+
 public class GameState {
     private Player w;
     private Player x;
-    private ArrayList<String> splits;
+    private static ArrayList<String> splits;
 
     private Player currentPlayer;
     private Player waitingPlayer;
 
     private LinkedHashMap<String, LinkedHashSet<String>> adjacencyMap = new LinkedHashMap<>();
 
-    private HashSet<HashSet<String>> allRoads = new HashSet<>();
+    private static HashSet<HashSet<String>> allRoads = new HashSet<>();
 
     private HashSet<HashSet<String>> coastalRoads = new HashSet<>();
 
@@ -29,6 +33,11 @@ public class GameState {
 
     private boolean hasBuiltInTurn =false;
     Dice d;
+
+    public static String[] knightNodes = new String[]{"00","01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19"};
+    public static String[] buildingNodes = new String[]{"00","01","02","07","08","09","10","16","17","18","19","20","33","34","35","36","37","43","44","45","46","51","52","53"};
+    public static String[] cityNodes = new String[]{ "07","01","10","17","18","19","34","35","36","43","52","46"};
+    public static String[] coastalNodes = new String[]{"R0003","R0004","R0104","R0105","R0205","R0206","R0610","R1015","R1520","R2026","R2632","R3237","R3742","R4650","R5053","R4953","R4952","R4852","R4851","R4751","R4347","R3843","R3338","R2733","R2127","R1621","R1116","R0711","R0307"};
 
     GameState(){
         allNodes.add(new ArrayList<>(Arrays.asList("00", "01", "02")));
@@ -202,7 +211,7 @@ public class GameState {
     public Player waitingPlayer(){
         return waitingPlayer;
     }
-    public String getTurn(){
+    public static String getTurn(){
         return splits.get(0);
     }
     public String getPlayerWState(){
@@ -417,6 +426,18 @@ public class GameState {
             rollNumber =1;
         }
     }
+    public static boolean isStartPhase(String boardState){
+        GameState game = new GameState(boardState);
+        String s1 = Character.toString(game.getPlayerWScore().charAt(1)) + game.getPlayerWScore().charAt(2);
+        String s2 = Character.toString(game.getPlayerXScore().charAt(1)) + game.getPlayerXScore().charAt(2);
+        if((game.getX().getBuildings().size()!=0) && (game.getW().getBuildings().size()!=0)) {
+            return false;
+        }
+        if((Integer.parseInt(s2) == 0 || Integer.parseInt(s1) == 0) || game.getPlayerWState().length() == 1 || game.getPlayerXState().length() == 1) {
+            return true;
+        }
+        return false;
+    }
 
 // tests for set up phase
 //    public static void main(String[] args) {
@@ -435,72 +456,61 @@ public class GameState {
 //    }
 
     //  all action sequences for start game
-    public String[][] generateSetUpActionSequences(String boardState) {
+    public static String[][] generateSetUpActionSequences(String boardState) {
         //set-up stage
-        ArrayList<String> roads = new ArrayList<>();
-        for (HashSet<String> road : coastalRoads) {
-            ArrayList<String> r = new ArrayList<>(road);
-            if (Integer.parseInt(r.get(0)) < Integer.parseInt(r.get(1))) {
-                roads.add(r.get(0) + r.get(1));
-            } else {
-                roads.add(r.get(1) + r.get(0));
+        ArrayList <ArrayList <String>> actions = new ArrayList<>();
+        ArrayList <String> buildingRoads = new ArrayList<>();
+        for (String s: coastalNodes) {
+            String road = "build" + s;
+            if (isActionValid(boardState,road)){
+                buildingRoads.add(road);
             }
         }
-        if (boardState.charAt(0) == 'W') {
-            String[][] buildRoads = new String[30][];
-            for (int i = 0; i < 30; i++) {
-                buildRoads[i] = new String[] {"buildR" + roads.get(i)};
-            }
-            return buildRoads;
+        actions.add(buildingRoads);
+        String[][] actionSequences = new String[actions.size()][];
+        int c = 0;
+        for(ArrayList <String> a : actions){
+            actionSequences[c] = a.toArray(new String[a.size()]);
+            c++;
         }
-        if (boardState.charAt(0) == 'X') {
-            ArrayList<String> badNodes = badNodes(boardState.substring(5, 9));
-            for (String badNode : badNodes) {
-                roads.removeIf(c -> c.substring(0, 2).equals(badNode) | c.substring(2, 4).equals(badNode));
-            }
-            String[][] buildRoads = new String[19][];
-            for (int i = 0; i < 19; i++) {
-                buildRoads[i] = new String[] {"buildR" + roads.get(i)};
-            }
-            return buildRoads;
-        }
-        return null;
+        return actionSequences;
     }
 
-    public String[][] generateRollActionSequences(String boardState) {
+    public static String[][] generateRollActionSequences(String boardState) {
         // roll phase
-        GameState game = new GameState(boardState);
-        ArrayList<String> keep = new ArrayList<>();
-
-        LinkedHashMap<Character, Integer> resources = game.currentPlayer.getResources();
-
-        for (int b = 0; b <= resources.get('b'); b++) {
-            for (int g = 0; g <= resources.get('g'); g++) {
-                for (int l = 0; l <= resources.get('l'); l++) {
-                    for (int m = 0; m <= resources.get('m'); m++) {
-                        for (int o = 0; o <= resources.get('o'); o++) {
-                            for (int w = 0; w <= resources.get('w'); w++) {
-                                String string = Character.toString('b').repeat(b) +
-                                                Character.toString('g').repeat(g) +
-                                                Character.toString('l').repeat(l) +
-                                                Character.toString('m').repeat(m) +
-                                                Character.toString('o').repeat(o) +
-                                                Character.toString('w').repeat(w);
-                                keep.add(string);
-                            }
-                        }
-                    }
-                }
-            }
+        ArrayList <ArrayList <String>> actions = new ArrayList<>();
+        for (String s: keepActions(boardState)){
+            ArrayList <String> l1 = new ArrayList<>();
+            l1.add(s);
+            actions.add(l1);
         }
-        String[][] rolls = new String[keep.size()][];
-        for (int i = 0; i < keep.size(); i++) {
-            rolls[i] = new String[] {"keep" + keep.get(i)};
+        String[][] actionSequences = new String[actions.size()][];
+        int c = 0;
+        for(ArrayList<String> a : actions){
+            actionSequences[c] = a.toArray(new String[a.size()]);
+            c++;
         }
-        System.out.println(boardState);
-        System.out.println(keep);
-        System.out.println(keep.size());
-        return rolls;
+        return actionSequences;
+    }
+
+
+    public static ArrayList<String> keepActions(String boardState){
+        HashSet<String> resourcesKeepCombos = new HashSet<>();
+        ArrayList<String> keepActions = new ArrayList<>();
+        validKeepActions("",getTurn().substring(3),resourcesKeepCombos);
+        for(String combo: resourcesKeepCombos){
+            keepActions.add("keep"+combo);
+        }
+        return keepActions;
+    }
+
+    public static void validKeepActions(String current, String resources, HashSet<String> h){
+        if(resources.length()==0){
+            h.add(current);
+            return;
+        }
+        validKeepActions(current + resources.charAt(0),resources.substring(1),h);
+        validKeepActions(current,resources.substring(1),h);
     }
 
     //* If the current phase is the Build phase, the sequences should be all
@@ -531,12 +541,143 @@ public class GameState {
     //     *
     //     * In the build phase, one of the possible sequences is always to end
     //     * the player's turn without taking any action, i.e., an empty sequence.
-    public String[][] generateBuildActionSequences(String boardState) {
+    public static String[][] generateBuildActionSequences(String boardState) {
         //build phase
-        GameState game = new GameState();
-        LinkedHashMap<Character, Integer> resources = game.currentPlayer.getResources();
-        game.getW().getBuildingsOfType(Building.BuildingType.ROAD);
-        return null;
+        GameState game = new GameState(boardState);
+        ArrayList<ArrayList<String>> action = new ArrayList<>();
+        String[][] road;
+        if (boardState.charAt(0)=='W') {
+            road = getRoads(game.getPlayerWState());
+        }
+        else {
+            road = getRoads(game.getPlayerXState());
+        }
+        action.add(new ArrayList<>());
+        ArrayList <String> allRoads = allRoads(road);
+        HashSet <String> validActions = new HashSet<>();
+        HashSet<String> buildings = new HashSet<>();
+        for (String r: new ArrayList<>(allRoads)){
+            String tempAction = "build" + r;
+            if(isActionValid(boardState,tempAction) == false){
+                allRoads.remove(r);
+            }
+            else {
+                validActions.add("build" + r);
+            }
+        }
+        for (String roads: validActions){
+            ArrayList<String> l1 = new ArrayList<>();
+            l1.add(roads);
+            action.add(l1);
+        }
+        for(String s : buildingNodes){
+            String building = "S" + s;
+            if(isActionValid(boardState,"build" + building)){
+                buildings.add("build" + building);
+            }
+        }
+        for(String s : buildings){
+            ArrayList<String> l2 = new ArrayList<>();
+            l2.add(s);
+            action.add(l2);
+        }
+        if (validActions.size() >= 2){
+            long lumber = getTurn().substring(3).chars().filter(ch -> ch == 'l').count();
+            long brick = getTurn().substring(3).chars().filter(ch -> ch == 'b').count();
+            long roadsPossible = Math.min(brick,lumber);
+            if(roadsPossible >= 2) {
+                ArrayList<String> l3 = new ArrayList<>(validActions);
+                action.addAll(possibilities(l3));
+            }
+        }
+        long money = getTurn().substring(3).chars().filter(ch -> ch == 'm').count();
+        if (money>=2) {
+            ArrayList<String> l4 = new ArrayList<>();
+            l4.add("tradeo");
+            String state = CatanDiceExtra.applyAction(boardState,"tradeo");
+            for(String s : knightNodes){
+                String s1 = "buildK" + s;
+                if(isActionValid(state,s1)){
+                    l4.add(s1);
+                    action.add(new ArrayList<>(l4));
+                    l4.remove(s1);
+                }
+            }
+
+        }
+        for(String s1 : swapActions(getTurn().substring(3))){
+            if (isActionValid(boardState,s1)) {
+                String state1 = CatanDiceExtra.applyAction(boardState, s1);
+                for (String k :knightNodes) {
+                    ArrayList<String> l6 = new ArrayList<>();
+                    String s3 = "buildK" + k;
+                    l6.add(s1);
+                    if (isActionValid(state1, s3)) {
+                        String state2 = CatanDiceExtra.applyAction(state1,s3);
+                        l6.add(s3);
+                        action.add(new ArrayList<>(l6));
+                        if(isActionValid(state2,s1)){
+                            state2 = CatanDiceExtra.applyAction(state2,s1);
+                            for(String j: knightNodes){
+                                s3 = "buildK" + j;
+                                if(isActionValid(state2,s3)){
+                                    l6.add(s1);
+                                    l6.add(s3);
+                                    action.add(new ArrayList<>(l6));
+                                }
+                            }
+                        }
+                        action.add(new ArrayList<>(l6));
+                    }
+                }
+                for (String t : cityNodes){
+                    String s2 = "buildT" + t;
+                    if(isActionValid(state1,s2)){
+                        ArrayList<String> l5 = new ArrayList<>();
+                        l5.add(s1);
+                        l5.add(s2);
+                        action.add(l5);
+                    }
+                }
+            }
+        }
+    String[][] actionSequence = new String[action.size()][];
+    int c = 0;
+        for(ArrayList<String> a : action){
+            actionSequence[c] = a.toArray(new String[a.size()]);
+        c++;
+    }
+        return actionSequence;
+    }
+
+    public static String s = "bglmow";
+    public static ArrayList<String> swapActions(String resources) {
+        ArrayList <String> swapActions = new ArrayList<>();
+        for (char c1 : resources.toCharArray()) {
+            for (char c2 : s.toCharArray()) {
+                swapActions.add("swap" + c1 + c2);
+            }
+        }
+        return swapActions;
+    }
+
+    public static ArrayList<ArrayList<String>> possibilities(ArrayList<String> roads) {
+        if (roads.size() == 0) {
+            ArrayList <ArrayList <String>> l1 = new ArrayList<>();
+            l1.add(new ArrayList<>());
+            return l1;
+        }
+        ArrayList <ArrayList <String>> l2 = new ArrayList<>();
+        String val = roads.remove(0);
+        ArrayList<ArrayList<String>> l3 = possibilities(roads);
+        for (ArrayList<String> l4 : l3) {
+            for (int i = 0; i == l4.size(); i++) {
+                ArrayList<String> l5 = new ArrayList<>(l4);
+                l5.add(i, val);
+                l2.add(l5);
+            }
+        }
+        return l2;
     }
 
     public boolean isSettlementNode(String node) {
@@ -554,13 +695,12 @@ public class GameState {
     }
 
     public boolean isCityNode(String node) {
-        ArrayList<String> cities =
-                new ArrayList<>(Arrays.asList("01", "07", "10", "17", "18", "19", "34", "35", "36", "43", "46", "52"));
-        return cities.contains(node);
+        return Arrays.asList(cityNodes).contains(node);
     }
 
-
-
+    public boolean isKnightNode(String node) {
+        return Arrays.asList(knightNodes).contains(node);
+    }
 
     // returns array list of all nodes not distance 5 apart from road
     public ArrayList<String> badNodes(String firstRoad) {
@@ -577,8 +717,6 @@ public class GameState {
         }
         return badNodes;
     }
-
-
 
     String[] borderingRoads(int tile){
         String[][] borderRoads = new String[][]{

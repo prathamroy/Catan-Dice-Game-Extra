@@ -3,7 +3,6 @@ package comp1140.ass2;
 import gittest.A;
 
 import java.util.*;
-
 public class Player {
     private Character name;
     private int points = 0;
@@ -438,7 +437,7 @@ public class Player {
         }
     }
 
-    public String[][] getRoads(String playerState){
+    public static String[][] getRoads(String playerState){
         ArrayList<String> roads = new ArrayList<>();
         int i = 1;
         while (i < playerState.length()) {
@@ -466,5 +465,175 @@ public class Player {
         }
         String[][] structures = new String[][]{roads.stream().toArray(String[]::new)};
         return structures;
+    }
+
+    public static ArrayList<String> allRoads (String[][] roads) {
+        ArrayList<String> possibleRoads = new ArrayList<>();
+        ArrayList<String> roadList = new ArrayList<>(Arrays.asList(roads[0]));
+        for(String r : roadList){
+            String node1 = Character.toString(r.charAt(1)) + r.charAt(2);
+            String node2 = Character.toString(r.charAt(3)) + r.charAt(4);
+            ArrayList<String> rNode1 = surroundingRoads(node1);
+            ArrayList<String> rNode2 = surroundingRoads(node2);
+            ArrayList<String> l1 = new ArrayList<>(rNode1);
+            ArrayList<String> l2 = new ArrayList<>(rNode2);
+            for(String i: l1){
+                if(roadList.contains(i)) {
+                    rNode1.remove(i);
+                }
+            }
+            for(String i: l2){
+                if(roadList.contains(i)) {
+                    rNode2.remove(i);
+                }
+            }
+            possibleRoads.addAll(rNode1);
+            possibleRoads.addAll(rNode2);
+        }
+        return possibleRoads;
+    }
+
+    public static ArrayList<String> surroundingRoads(String location) {
+        ArrayList<String> roads = new ArrayList<>();
+        ArrayList<String> validRoads = neighbourRoads(location);
+        int point = Integer.parseInt(location);
+        for (String i : validRoads) {
+            String road;
+            int current = Integer.parseInt(i);
+            String s = i;
+            if (current < 10) {
+                s = "0" + s;
+            }
+            if (current < point) {
+                road = "R" + s + location;
+            } else {
+                road = "R" + location + s;
+            }
+            roads.add(road);
+        }
+        return roads;
+    }
+
+    // Method to be checked again.
+    public static ArrayList<String> neighbourRoads(String location) {
+        ArrayList<String> roads = new ArrayList<>();
+        int point = Integer.parseInt(location);
+
+        if ((point <= 2 && point >= 0) || (point >= 51 && point <= 53)) {
+            if ((point >= 51 && point <= 53)) {
+                roads.add(Integer.toString(point - 03));
+                roads.add(Integer.toString(point - 04));
+            }
+            else {
+                roads.add(Integer.toString(point + 03));
+                roads.add(Integer.toString((point + 04)));
+            }
+            return roads;
+        }
+        else if (point >= 07 && point <= 10) {
+            roads.add(Integer.toString(point + 05));
+            roads.add(Integer.toString(point - 04));
+            roads.add(Integer.toString(point + 04));
+        }
+        else if ((point >= 11 && point <= 15) || (point >= 33 && point <= 37)) {
+            if (point == 11) {
+                roads.add(Integer.toString((point - 04)));
+            }
+            else if (point == 15) {
+                roads.add(Integer.toString((point - 05)));
+            }
+            else if ((point >= 33 && point <= 37)) {
+                roads.add(Integer.toString((point - 05)));
+                roads.add(Integer.toString((point - 06)));
+
+            }
+            else {
+                roads.add(Integer.toString((point - 05)));
+                roads.add(Integer.toString((point - 04)));
+            }
+            roads.add(Integer.toString((point + 05)));
+            return roads;
+        }
+        else if ((point >= 16 && point <= 20)) {
+            roads.add(Integer.toString((point - 05)));
+            roads.add(Integer.toString((point + 05)));
+            roads.add(Integer.toString((point + 06)));
+            return roads;
+        }
+        else if (point >= 38 && point <= 42) {
+            if (point == 38) {
+                roads.add(Integer.toString(point + 05));
+            }
+            else if (point == 42) {
+                roads.add(Integer.toString(point + 04));
+            }
+            else {
+                roads.add(Integer.toString(point + 05));
+                roads.add(Integer.toString(point + 04));
+            }
+            roads.add(Integer.toString(point - 05));
+            return roads;
+        }
+        else if (point >= 27 && point <= 32) {
+            if (point == 27) {
+                roads.add(Integer.toString(point + 06));
+            }
+            else if (point == 32) {
+                roads.add(Integer.toString(point + 05));
+            }
+            else {
+                roads.add(Integer.toString(point + 05));
+                roads.add(Integer.toString(point + 06));
+            }
+            roads.add(Integer.toString((point - 06)));
+            return roads;
+        }
+        else if ((point >= 47 && point <= 50)) {
+            if (point == 47) {
+                roads.add(Integer.toString(point + 04));
+            }
+            else if (point == 50) {
+                roads.add(Integer.toString(point + 03));
+            }
+            else {
+                roads.add(Integer.toString(point + 04));
+                roads.add(Integer.toString(point + 03));
+            }
+            roads.add(Integer.toString(point - 04));
+            return roads;
+        }
+        else if (point >= 21 && point <= 26) {
+            if (point == 21) {
+                roads.add(Integer.toString(point - 05));
+            }
+            else if (point == 26) {
+                roads.add(Integer.toString(point - 06));
+            }
+            else {
+                roads.add(Integer.toString(point - 05));
+                roads.add(Integer.toString(point - 06));
+            }
+            roads.add(Integer.toString((point + 06)));
+            return roads;
+        }
+        else if ((point >= 3 && point <= 6) || (point >= 43 && point <= 46)) {
+            if (point == 3) {
+                roads.add(Integer.toString((point - 03)));
+            }
+            else if (point == 6) {
+                roads.add(Integer.toString((point - 04)));
+            }
+            else if ((point >= 43 && point <= 46)) {
+                roads.add(Integer.toString((point - 05)));
+                roads.add(Integer.toString((point - 04)));
+            }
+            else {
+                roads.add(Integer.toString((point - 03)));
+                roads.add(Integer.toString((point - 04)));
+            }
+            roads.add(Integer.toString((point + 04)));
+            return roads;
+        }
+        return roads;
     }
 }
