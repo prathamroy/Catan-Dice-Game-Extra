@@ -134,8 +134,11 @@ public class Player {
         return holder;
     }
 
-    public void upgradeKnight(int location){
-
+    public boolean isLargestArmy() {
+        return hasLargestArmy;
+    }
+    public boolean isLongestRoad(){
+        return hasLongestRoad;
     }
 
     public void addBuilding(Building b){

@@ -448,9 +448,6 @@ public class CatanDiceExtra {
      * @return true if the sequence is executable, false otherwise.
      */
     public static boolean isActionSequenceValid(String boardState, String[] actionSequence) {
-
-        //FIXME: Task 10a
-        //isActionValid needs to be updated for Knights otherwise this logic should be sound.
         GameState g = new GameState(boardState);
         for(String action : actionSequence){
             if(!isActionValid(g.toString(), action)) return false;
@@ -480,7 +477,6 @@ public class CatanDiceExtra {
             g.nextTurn();
             return g.toString();
         }
-        // FIXME: Task 10b
         GameState g = new GameState(boardState);
         g.applyActionSequence(actionSequence);
         return g.toString();

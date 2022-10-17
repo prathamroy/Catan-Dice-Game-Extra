@@ -242,9 +242,10 @@ public class GameState {
     }
 
     public void applyAction(String action){
+
+        if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
         Player p = currentPlayer();
         LinkedHashMap<Character, Integer> pResources= p.getResources();
-        if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
         boolean buildPhase = true;
         //Setup
         if(generateTurn().charAt(1) == '0'){
@@ -274,7 +275,7 @@ public class GameState {
             }
             Dice n = new Dice(0, numberOfDice-resources.length());
             for(Character c : n.rollResources().toCharArray()){
-                pResources.put(c, pResources.getOrDefault(c,0)+1);
+                pResources.put(c, pResources.get(c)+1);
             }
             p.setResources(pResources);
             rollNumber++;
@@ -283,12 +284,12 @@ public class GameState {
             String swap = action.substring(4);
             pResources.put(swap.charAt(1), pResources.getOrDefault(swap.charAt(1), 0)+1);
             pResources.put(swap.charAt(0), pResources.get(swap.charAt(0))-1);
-            Building knight = p.getBuildingsOfType(Building.BuildingType.UKNIGHT).get(0);
+            final Building knight = p.getBuildingsOfType(Building.BuildingType.UKNIGHT).get(0);
             p.addBuilding(new Building(Building.BuildingType.KNIGHT, knight.getLocation()));
             p.getBuildings().remove(knight);
         }else if(action.startsWith("build")){
             String build = action.substring(5);
-            Building newBuilding = p.stringToBuildings(build).get(0);
+            final Building newBuilding = p.stringToBuildings(build).get(0);
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
                 case 'C'->{
@@ -297,10 +298,12 @@ public class GameState {
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
-                    if(w.longestRoad() > x.longestRoad() && w.longestRoad() >= 5){
+                    final int wRoad = w.longestRoad();
+                    final int xRoad = x.longestRoad();
+                    if(wRoad >= 5 && wRoad > xRoad){
                         w.setLongestRoad(true);
                         x.setLongestRoad(false);
-                    }else if(x.longestRoad() > w.longestRoad() && x.longestRoad() >=5){
+                    }else if(xRoad >=5 && xRoad > wRoad){
                         w.setLongestRoad(false);
                         x.setLongestRoad(true);
                     }
