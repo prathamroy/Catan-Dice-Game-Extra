@@ -261,7 +261,6 @@ public class GameState {
             return;
         }
         if(action.startsWith("keep")){
-            buildPhase= false;
             String resources = action.substring(4);
             //Player keeps all resources
             if(resources.length()==6 || resources.length() == numberOfDice) {
@@ -278,8 +277,6 @@ public class GameState {
                 pResources.put(c, pResources.getOrDefault(c,0)+1);
             }
             p.setResources(pResources);
-
-
             rollNumber++;
             return;
         }else if(action.startsWith("swap")){
@@ -336,8 +333,10 @@ public class GameState {
             }
         }else if(action.startsWith("trade")){
             String trade = action.substring(5);
-            pResources.put('m', pResources.get('m')-2);
-            pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
+            for(Character c : trade.toCharArray()){
+                pResources.put('m', pResources.get('m')-2);
+                pResources.put(c, pResources.getOrDefault(c,0) +1);
+            }
         }
 
         if(buildPhase){
