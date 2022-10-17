@@ -1,31 +1,76 @@
 package comp1140.ass2.gui.elements;
 
+import comp1140.ass2.GameState;
+import javafx.event.EventHandler;
 import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.transform.Rotate;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class ResourceTile extends Group {
-    Character resource;
-    int amount;
-    boolean bottom;
+    private Character resource;
+    private int amount = 0;
+
+    private int keepAmount =0;
+
+    private Text amountText;
+
+    private ArrayList<Text> keepTexts = new ArrayList<>();
+
     ResourceTile(Character resource, double x, double y, int amount, boolean bottom){
         super();
         this.resource = resource;
         this.setLayoutX(x);
         this.setLayoutY(y);
         this.amount = amount;
-        this.bottom = bottom;
+
+        Rectangle background = new Rectangle(0,0,70,70);
+        background.setFill(Paint.valueOf("DARKGREY"));
+        this.getChildren().add(background);
+
         makeIcon();
         makeText();
-        makeBorders();
+        makeBorders(bottom);
+
+        this.setOnMouseClicked(e ->{
+            if(amount == 0) return;
+            if(keepAmount < amount){
+                keepAmount++;
+            }else{
+                keepAmount = 0;
+            }
+            System.out.println("CLICK " + resource);
+            makeKeepText();
+        });
     }
+
+    public void rebuild(){
+        this.getChildren().remove(amountText);
+        amount = GameState.getInstance().currentPlayer().getResources().get(resource);
+        this.setOnMouseClicked(e ->{
+            if(amount == 0) return;
+            if(keepAmount < amount){
+                keepAmount++;
+            }else{
+                keepAmount = 0;
+            }
+            for(Text t : keepTexts){
+                this.getChildren().remove(t);
+            }
+            keepTexts.clear();
+            makeKeepText();
+        });
+        makeText();
+    }
+
 
     private void makeIcon(){
         String imageUrl = "file:assets/";
@@ -49,14 +94,14 @@ public class ResourceTile extends Group {
         imageView.toFront();
     }
     private void makeText(){
-        Text t = new Text(String.valueOf(amount));
-        t.setLayoutX(50);
-        t.setLayoutY(60);
-        this.getChildren().add(t);
-        t.toFront();
+        amountText = new Text(String.valueOf(amount));
+        amountText.setLayoutX(50);
+        amountText.setLayoutY(60);
+        this.getChildren().add(amountText);
+        amountText.toFront();
     }
 
-    private void makeBorders(){
+    private void makeBorders(boolean bottom){
         Rectangle top = new Rectangle(0,0,70,10);
         top.setFill(Paint.valueOf("SADDLEBROWN"));
 
@@ -78,5 +123,25 @@ public class ResourceTile extends Group {
         top.toFront();
         left.toFront();
         right.toFront();
+    }
+
+    void makeKeepText(){
+        if(keepAmount == 0) return;
+        Text keepText = new Text(String.valueOf(keepAmount));
+        keepText.setLayoutX(5);
+        keepText.setLayoutY(60);
+        this.getChildren().add(keepText);
+        keepText.toFront();
+        keepTexts.add(keepText);
+    }
+
+    String resourceString(){
+        if(amount == 0 || keepAmount == 0) return "";
+
+        StringBuilder sb = new StringBuilder();
+        for(int i =0; i< keepAmount; i++){
+            sb.append(resource);
+        }
+        return sb.toString();
     }
 }

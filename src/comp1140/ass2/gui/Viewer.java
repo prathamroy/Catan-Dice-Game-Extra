@@ -62,7 +62,7 @@ public class Viewer extends Application {
         root.getChildren().add(castles);
         castles.toFront();
 
-        ResourceBar b = new ResourceBar(50, 140, gameState);
+        ResourceBar b = new ResourceBar(50, 140);
         root.getChildren().add(b);
     }
     /**

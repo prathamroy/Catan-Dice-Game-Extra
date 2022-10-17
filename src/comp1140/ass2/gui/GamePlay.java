@@ -1,18 +1,40 @@
 package comp1140.ass2.gui;
 
 import comp1140.ass2.GameState;
-import comp1140.ass2.gui.elements.Castles;
-import comp1140.ass2.gui.elements.Piece;
-import comp1140.ass2.gui.elements.ResourceBar;
+import comp1140.ass2.gui.elements.*;
 import javafx.scene.Group;
+import javafx.scene.control.Button;
+import javafx.scene.text.Font;
+
 
 public class GamePlay extends Group{
+
     final GameState gameState = GameState.getInstance();
     private final Group roadLayer = new Group();
     private final Group settlementsLayer = new Group();
+    private ResourceBar r;
     GamePlay(){
         super();
         makeBoard();
+        makeResourceBar();
+
+        TurnStatus turnStatus = new TurnStatus();
+        this.getChildren().add(turnStatus);
+
+        this.setOnMouseClicked(e -> {
+            System.out.println(gameState);
+                turnStatus.build();
+                r.rebuild();
+//            this.getChildren().removeIf(node -> !(node instanceof ResourceBar || node instanceof ResourceTile));
+//            if(!(e.getTarget() instanceof ResourceBar || e.getTarget() instanceof ResourceTile)){
+//               r.rebuild();
+//            }
+//            System.out.println(gameState);
+//            makeBoard();
+            if(!gameState.isRollPhase()){
+                makeNextTurnButton();
+            }
+        });
     }
 
     void makeBoard(){
@@ -38,10 +60,23 @@ public class GamePlay extends Group{
         Castles castles = new Castles(gameState);
         this.getChildren().add(castles);
         castles.toFront();
+    }
 
-        ResourceBar b = new ResourceBar(50, 140, gameState);
-        this.getChildren().add(b);
+    void makeResourceBar(){
+        r = new ResourceBar(50, 140);
+        this.getChildren().add(r);
+    }
 
-
+    void makeNextTurnButton(){
+        Button nextTurn = new Button("End Turn");
+        nextTurn.setLayoutX(1000);
+        nextTurn.setLayoutY(20);
+        nextTurn.setMinHeight(20);
+        nextTurn.setFont(new Font(30));
+        nextTurn.setOnMouseClicked(mouseEvent -> {
+            GameState.getInstance().nextTurn();
+            this.getChildren().remove(nextTurn);
+        });
+        this.getChildren().add(nextTurn);
     }
 }

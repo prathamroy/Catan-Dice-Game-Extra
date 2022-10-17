@@ -220,6 +220,10 @@ public class GameState {
         return splits;
     }
 
+    public boolean isRollPhase() {
+        return (rollNumber <3);
+    }
+
     String generateTurn(){
         StringBuilder sb = new StringBuilder();
         sb.append(currentPlayer.getName());
@@ -256,7 +260,10 @@ public class GameState {
             buildPhase= false;
             String resources = action.substring(4);
             //Player keeps all resources
-            if(resources.length()==6) return;
+            if(resources.length()==6 || resources.length() == numberOfDice) {
+                rollNumber =3;
+                return;
+            }
             //Player doesn't keep all resources
             if(resources.length()>0){
                 pResources.replaceAll((Character c, Integer v)->0);
@@ -269,6 +276,7 @@ public class GameState {
                 }
                 p.setResources(pResources);
             }
+            rollNumber++;
             return;
         }else if(action.startsWith("swap")){
             String swap = action.substring(4);
@@ -395,9 +403,11 @@ public class GameState {
         waitingPlayer = currentPlayer;
         currentPlayer = oldWaitingPlayer;
 
-        if(currentPlayer.getResources()== null){
-            d.setNumDice(numberOfDice);
-            currentPlayer.setResources(currentPlayer.stringToResources(d.rollResources()));
+        d.setNumDice(numberOfDice);
+        currentPlayer.setResources(currentPlayer.stringToResources(d.rollResources()));
+
+        if(rollNumber == 0 && waitingPlayer.getName() == 'X'){
+            rollNumber=1;
         }
     }
 

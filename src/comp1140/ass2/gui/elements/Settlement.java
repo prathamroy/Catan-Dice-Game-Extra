@@ -1,5 +1,7 @@
 package comp1140.ass2.gui.elements;
 
+import comp1140.ass2.CatanDiceExtra;
+import comp1140.ass2.GameState;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -10,7 +12,7 @@ public class Settlement extends ImageView {
 
     boolean isUpgraded = false;
 
-    int id;
+    private int id;
 
     SettlementType type;
 
@@ -30,6 +32,14 @@ public class Settlement extends ImageView {
         if(owner != '?'){
             applyTint(owner);
         }
+        this.setOnMouseClicked(e ->{
+            String action = "build" + toString();
+            Character actingPlayer = GameState.getInstance().currentPlayer().getName();
+            if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
+                GameState.getInstance().applyAction(action);
+            }
+            this.applyTint(actingPlayer);
+        });
     }
 
     void applyTint(Character owner){
@@ -46,5 +56,18 @@ public class Settlement extends ImageView {
 
     public void upgrade(){
         isUpgraded = true;
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        if(type == SettlementType.SETTLEMENT){
+            sb.append("S");
+        }else{
+            sb.append('T');
+        }
+        if(id < 10) sb.append(0);
+        sb.append(id);
+        return sb.toString();
     }
 }
