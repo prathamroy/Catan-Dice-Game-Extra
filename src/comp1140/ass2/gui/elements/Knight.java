@@ -1,4 +1,4 @@
-package comp1140.ass2.gui;
+package comp1140.ass2.gui.elements;
 
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
@@ -42,5 +42,10 @@ public class Knight extends ImageView {
             }
         }
         this.setEffect(adjustment);
+    }
+
+    @Override
+    public String toString() {
+        return "K" + ((id >=10) ? id : "0" + id);
     }
 }

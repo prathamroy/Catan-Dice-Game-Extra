@@ -20,6 +20,14 @@ public class GameState {
 
     private ArrayList<String> orderedCoastal = new ArrayList<>();
 
+    private int numberOfDice;
+    private int rollNumber;
+
+    private final static GameState gameState = new GameState("W00WXW00X00");
+
+    private boolean hasBuiltInTurn =false;
+    Dice d;
+
     GameState(){
         ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
         allNodes.add(new ArrayList<>(Arrays.asList("00", "01", "02")));
@@ -158,6 +166,9 @@ public class GameState {
 
     public GameState(String boardState){
         splits = splitBoardState(boardState);
+        numberOfDice = Integer.parseInt(String.valueOf(boardState.charAt(1)));
+        rollNumber = Integer.parseInt(String.valueOf(boardState.charAt(2)));
+
         if(getTurn().charAt(0) == 'W'){
             w = new Player(splits.get(1), getTurn(), splits.get(3));
             x = new Player(splits.get(2), splits.get(4));
@@ -169,6 +180,12 @@ public class GameState {
             currentPlayer =x;
             waitingPlayer =w;
         }
+
+        d = new Dice(0, numberOfDice);
+    }
+
+    public static GameState getInstance() {
+        return gameState;
     }
 
     public Player getW() {
@@ -203,19 +220,66 @@ public class GameState {
         return splits;
     }
 
+    public boolean isRollPhase() {
+        return (rollNumber <3);
+    }
+
+    public boolean gameIsOver(){
+        return (w.getPoints() >= 10 || x.getPoints() >= 10);
+    }
+
+    String generateTurn(){
+        StringBuilder sb = new StringBuilder();
+        sb.append(currentPlayer.getName());
+        sb.append(numberOfDice);
+        sb.append(rollNumber);
+        if(currentPlayer.getResources()== null){
+            d.setNumDice(numberOfDice);
+            currentPlayer.setResources(currentPlayer.stringToResources(d.rollResources()));
+        }
+        sb.append(currentPlayer.resourcesToString());
+        return sb.toString();
+    }
+
     public void applyAction(String action){
         Player p = currentPlayer();
         LinkedHashMap<Character, Integer> pResources= p.getResources();
         if(w.getPoints() >= 10 || x.getPoints() >= 10) return;
+        boolean buildPhase = true;
         //Setup
-        if(getTurn().charAt(1) == '0'){
+        if(generateTurn().charAt(1) == '0'){
+            if(currentPlayer.getName() == 'W'){
+                d.setNumDice(3);
+            }else{
+                d.setNumDice(4);
+            }
+            String rolledResources = d.rollResources();
             String road = action.substring(5);
             p.addBuilding(w.stringToBuildings(road).get(0));
+            p.setResources(p.stringToResources(rolledResources));
             nextTurn();
             return;
         }
-
-        if(action.startsWith("swap")){
+        if(action.startsWith("keep")){
+            String resources = action.substring(4);
+            //Player keeps all resources
+            if(resources.length()==6 || resources.length() == numberOfDice) {
+                rollNumber =3;
+                return;
+            }
+            //Player doesn't keep all resources
+            pResources.replaceAll((Character c, Integer v)->0);
+            for(Character resource : resources.toCharArray()){
+                    pResources.put(resource,pResources.get(resource)+1);
+            }
+            Dice n = new Dice(0, numberOfDice-resources.length());
+            for(Character c : n.rollResources().toCharArray()){
+                pResources.put(c, pResources.getOrDefault(c,0)+1);
+            }
+            p.setResources(pResources);
+            rollNumber++;
+            return;
+        }else if(action.startsWith("swap")){
             String swap = action.substring(4);
             pResources.put(swap.charAt(1), pResources.getOrDefault(swap.charAt(1), 0)+1);
             pResources.put(swap.charAt(0), pResources.get(swap.charAt(0))-1);
@@ -228,10 +292,18 @@ public class GameState {
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
                 case 'C'->{
+                    p.addPoints(2);
                 }
                 case 'R' ->{
                     pResources.put('l', pResources.get('l')-1);
                     pResources.put('b', pResources.get('b')-1);
+                    if(w.longestRoad() > x.longestRoad() && w.longestRoad() >= 5){
+                        w.setLongestRoad(true);
+                        x.setLongestRoad(false);
+                    }else if(x.longestRoad() > w.longestRoad() && x.longestRoad() >=5){
+                        w.setLongestRoad(false);
+                        x.setLongestRoad(true);
+                    }
                 }
                 case 'S' ->{
                     pResources.put('b', pResources.get('b')-1);
@@ -241,23 +313,46 @@ public class GameState {
                     p.addPoints(1);
                 }
                 case 'T' ->{
+                    p.removeBuilding(new Building(Building.BuildingType.SETTLEMENT, newBuilding.getLocation()));
                     pResources.put('g', pResources.get('g')-2);
                     pResources.put('o', pResources.get('o')-3);
-                    p.addPoints(2);
+                    p.addPoints(1);
                 }
                 case 'K' ->{
                     pResources.put('g', pResources.get('g')-1);
                     pResources.put('o', pResources.get('o')-1);
                     pResources.put('w', pResources.get('w')-1);
+                    if(w.getArmy() > x.getArmy() && w.getArmy() >= 3){
+                        w.setLargestArmy(true);
+                        x.setLargestArmy(false);
+                    }else if(x.getArmy() > w.getArmy() && x.getArmy() >=3){
+                        w.setLargestArmy(false);
+                        x.setLargestArmy(true);
+                    }
                 }
-
             }
         }else if(action.startsWith("trade")){
             String trade = action.substring(5);
-            pResources.put('m', pResources.get('m')-2);
-            pResources.put(trade.charAt(0), pResources.getOrDefault(trade.charAt(0),0) +1);
+            for(Character c : trade.toCharArray()){
+                pResources.put('m', pResources.get('m')-2);
+                pResources.put(c, pResources.getOrDefault(c,0) +1);
+            }
         }
 
+        if(buildPhase){
+            rollNumber=3;
+            hasBuiltInTurn =true;
+        }
+    }
+
+    public void applyActionSequence(String[] actionSequence){
+        for (String action : actionSequence) {
+            applyAction(action);
+        }
+        if(hasBuiltInTurn) {
+            nextTurn();
+            hasBuiltInTurn = false;
+        }
     }
 
     /**
@@ -298,13 +393,28 @@ public class GameState {
             w.setLargestArmy(false);
             x.setLargestArmy(true);
         }
-        return currentPlayer().generateTurn() + getPlayerWState() + getPlayerXState() + w.getScore() + x.getScore();
+        return generateTurn() + getPlayerWState() + getPlayerXState() + w.getScore() + x.getScore();
     }
 
     public void nextTurn(){
+        if(currentPlayer.getPoints() >=10 || waitingPlayer.getPoints()>= 10) return;
+        if(numberOfDice == 0 && currentPlayer.getName() =='X'){
+            numberOfDice = 3;
+        }else if(numberOfDice < 6 && numberOfDice >=3){
+            numberOfDice++;
+        }
         Player oldWaitingPlayer = waitingPlayer;
         waitingPlayer = currentPlayer;
         currentPlayer = oldWaitingPlayer;
+
+        d.setNumDice(numberOfDice);
+        currentPlayer.setResources(currentPlayer.stringToResources(d.rollResources()));
+
+        if(rollNumber == 0 && waitingPlayer.getName() == 'W'){
+            rollNumber=0;
+        }else{
+            rollNumber =1;
+        }
     }
 
 // tests for set up phase

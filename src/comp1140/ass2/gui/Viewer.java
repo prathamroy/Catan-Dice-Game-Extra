@@ -2,11 +2,12 @@ package comp1140.ass2.gui;
 
 
 import comp1140.ass2.GameState;
-import gittest.A;
+import comp1140.ass2.gui.elements.Castles;
+import comp1140.ass2.gui.elements.Piece;
+import comp1140.ass2.gui.elements.ResourceBar;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
-import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -14,12 +15,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
-import javafx.scene.paint.Paint;
-import javafx.scene.shape.Rectangle;
 import javafx.stage.Stage;
-import javafx.scene.shape.Polygon;
-import java.util.ArrayList;
-
 
 
 public class Viewer extends Application {
@@ -40,6 +36,7 @@ public class Viewer extends Application {
      */
     void displayState(String boardState) {
         final Group roadLayer = new Group();
+        final Group settlementsLayer = new Group();
         GameState gameState = new GameState(boardState);
         int[] columns = new int[]{3,4,5,4,3};
         double hexHeight = 80;
@@ -50,7 +47,7 @@ public class Viewer extends Application {
                 double x = 200+ startBuffer*hexHeight/2*Math.sqrt(3) + hexHeight*Math.sqrt(3)*(j+1);
                 double y = (i+1)*hexHeight*3/2;
 
-                Piece p = new Piece(id, x,y, roadLayer, gameState);
+                Piece p = new Piece(id, x,y, roadLayer, settlementsLayer);
                 root.getChildren().add(p);
                 id++;
             }
@@ -58,9 +55,15 @@ public class Viewer extends Application {
         root.getChildren().add(roadLayer);
         roadLayer.toFront();
 
+        root.getChildren().add(settlementsLayer);
+        settlementsLayer.toFront();
+
         Castles castles = new Castles(gameState);
         root.getChildren().add(castles);
         castles.toFront();
+
+        ResourceBar b = new ResourceBar(50, 140);
+        root.getChildren().add(b);
     }
     /**
      * Create a basic text field for input and a refresh button.

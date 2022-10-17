@@ -1,4 +1,5 @@
 package comp1140.ass2;
+import com.sun.media.jfxmedia.events.PlayerStateEvent;
 import comp1140.ass2.gui.Game;
 
 import java.util.*;
@@ -344,10 +345,14 @@ public class CatanDiceExtra {
                 case 'S':
                     //Not a settlement position
                     if(!settlements.contains(loc)) return false;
+                    //Not enough resources
+                    if(resourceMap.getOrDefault('b',0)<1 || resourceMap.getOrDefault('l', 0) <1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1 )return  false;
                     break;
                 case 'T':
-                    //Need a settlement ot build a city
+                    //Need a settlement to build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
+                    //Not enough resources
+                    if(resourceMap.getOrDefault('o', 0) <3 || resourceMap.getOrDefault('g', 0) < 2) return false;
                     break;
             }
         }else if(action.startsWith("trade")){
@@ -376,8 +381,10 @@ public class CatanDiceExtra {
      * @return array of contiguous road lengths, one per player.
      */
     public static int[] longestRoad(String boardState) {
-        GameState g = new GameState(boardState);
-        return new int[]{g.getW().longestRoad(), g.getX().longestRoad()};
+        GameState gameState = new GameState(boardState);
+        Player w = gameState.getW();
+        Player x = gameState.getX();
+        return new int[]{w.longestRoad(),x.longestRoad()};
     }
 
     /**
@@ -468,11 +475,14 @@ public class CatanDiceExtra {
      * @return string representation of the new board state
      */
     public static String applyActionSequence(String boardState, String[] actionSequence) {
+        if(actionSequence.length == 0){
+            GameState g= new GameState(boardState);
+            g.nextTurn();
+            return g.toString();
+        }
         // FIXME: Task 10b
         GameState g = new GameState(boardState);
-        for (String action : actionSequence) {
-            g.applyAction(action);
-        }
+        g.applyActionSequence(actionSequence);
         return g.toString();
     }
 
