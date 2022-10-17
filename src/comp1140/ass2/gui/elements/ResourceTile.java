@@ -23,7 +23,7 @@ public class ResourceTile extends Group {
 
     private Text amountText;
 
-    private ArrayList<Text> keepTexts = new ArrayList<>();
+    private Text keepText;
 
     ResourceTile(Character resource, double x, double y, int amount, boolean bottom){
         super();
@@ -52,8 +52,12 @@ public class ResourceTile extends Group {
         });
     }
 
-    public void rebuild(){
+    public void rebuild(boolean justRolled){
         this.getChildren().remove(amountText);
+        this.getChildren().remove(keepText);
+        if(justRolled){
+            keepAmount = 0;
+        }
         amount = GameState.getInstance().currentPlayer().getResources().get(resource);
         this.setOnMouseClicked(e ->{
             if(amount == 0) return;
@@ -62,13 +66,11 @@ public class ResourceTile extends Group {
             }else{
                 keepAmount = 0;
             }
-            for(Text t : keepTexts){
-                this.getChildren().remove(t);
-            }
-            keepTexts.clear();
+            this.getChildren().remove(keepText);
             makeKeepText();
         });
         makeText();
+        makeKeepText();
     }
 
 
@@ -127,12 +129,11 @@ public class ResourceTile extends Group {
 
     void makeKeepText(){
         if(keepAmount == 0) return;
-        Text keepText = new Text(String.valueOf(keepAmount));
+        keepText = new Text(String.valueOf(keepAmount));
         keepText.setLayoutX(5);
         keepText.setLayoutY(60);
         this.getChildren().add(keepText);
         keepText.toFront();
-        keepTexts.add(keepText);
     }
 
     String resourceString(){

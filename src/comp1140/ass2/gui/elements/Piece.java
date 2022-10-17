@@ -1,16 +1,21 @@
 package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.Building;
+import comp1140.ass2.CatanDiceExtra;
 import comp1140.ass2.GameState;
 import comp1140.ass2.gui.GamePlay;
+import javafx.event.EventHandler;
 import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.input.MouseEvent;
 
 import java.util.ArrayList;
 
 public class Piece extends Group {
     private Hexagon hexagon;
+
+    private Knight knight;
 
     private ArrayList<Road> roads;
 
@@ -40,6 +45,7 @@ public class Piece extends Group {
         this.setLayoutY(y);
 
         Hexagon h = new Hexagon(id, 0,0, idToKnightType());
+        h.setOnMouseClicked(eventHandler);
         this.getChildren().add(h);
 
         roads = new ArrayList<>();
@@ -49,9 +55,22 @@ public class Piece extends Group {
         makeSettlements();
         makeCities();
     }
+
+    EventHandler<MouseEvent> eventHandler = new EventHandler<MouseEvent>() {
+        @Override
+        public void handle(MouseEvent mouseEvent) {
+            String action = "buildK" + ((id >= 10) ? id : "0"+id);
+            GameState gameState = GameState.getInstance();
+            if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
+                gameState.applyAction(action);
+                makeKnight();
+            }
+        }
+    };
+
+
     private void makeKnight(){
         GameState g = GameState.getInstance();
-        Knight knight;
         if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, id)){
             knight = new Knight(id, 'w',false);
         }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, id)){
@@ -95,29 +114,31 @@ public class Piece extends Group {
     private void makeSettlements(){
         GameState g = GameState.getInstance();
         for(Integer k : idToSettlements()){
+            int posId = idToPositions()[k];
             Character owner = '?';
-            if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, posId)){
                 owner = 'w';
-            }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+            }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, posId)){
                 owner = 'x';
             }
-            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), idToPositions()[k], Settlement.SettlementType.SETTLEMENT, owner);
+            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.SETTLEMENT, owner);
             settlementsLayer.getChildren().add(s);
         }
     }
     private void makeCities(){
         GameState g = GameState.getInstance();
         int k = idToCities();
+        if(k == -1) return;
+        int posId = idToPositions()[k];
         Character owner = '?';
-        if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+        if(g.getW().hasBuilding(Building.BuildingType.CITY, posId)){
             owner = 'w';
-        }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, id)){
+        }else if(g.getX().hasBuilding(Building.BuildingType.CITY, posId)){
             owner = 'x';
         }
-        if(k!= -1){
-            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), idToPositions()[k], Settlement.SettlementType.CITY, owner);
-            settlementsLayer.getChildren().add(s);
-        }
+        Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.CITY, owner);
+        settlementsLayer.getChildren().add(s);
+
     }
 
     private void makeTypeIcon() {

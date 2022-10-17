@@ -1,7 +1,9 @@
 package comp1140.ass2.gui.elements;
 
 import gittest.A;
+import javafx.event.EventHandler;
 import javafx.geometry.Point2D;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.paint.Color;
 import javafx.scene.paint.Paint;
 import javafx.scene.shape.Polygon;
@@ -39,6 +41,7 @@ public class Hexagon extends Polygon {
             default -> {this.setFill(Paint.valueOf("GRAY"));}
         }
     }
+
 
     public double getWidth(){
         return height*0.5*Math.sqrt(3);

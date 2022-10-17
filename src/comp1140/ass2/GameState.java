@@ -224,6 +224,10 @@ public class GameState {
         return (rollNumber <3);
     }
 
+    public boolean gameIsOver(){
+        return (w.getPoints() >= 10 || x.getPoints() >= 10);
+    }
+
     String generateTurn(){
         StringBuilder sb = new StringBuilder();
         sb.append(currentPlayer.getName());
@@ -265,17 +269,17 @@ public class GameState {
                 return;
             }
             //Player doesn't keep all resources
-            if(resources.length()>0){
-                pResources.replaceAll((Character c, Integer v)->0);
-                for(Character resource : resources.toCharArray()){
-                        pResources.put(resource,pResources.get(resource)+1);
-                }
-                Dice n = new Dice(0, numberOfDice-resources.length());
-                for(Character c : n.rollResources().toCharArray()){
-                    pResources.put(c, pResources.getOrDefault(c,0)+1);
-                }
-                p.setResources(pResources);
+            pResources.replaceAll((Character c, Integer v)->0);
+            for(Character resource : resources.toCharArray()){
+                    pResources.put(resource,pResources.get(resource)+1);
             }
+            Dice n = new Dice(0, numberOfDice-resources.length());
+            for(Character c : n.rollResources().toCharArray()){
+                pResources.put(c, pResources.getOrDefault(c,0)+1);
+            }
+            p.setResources(pResources);
+
+
             rollNumber++;
             return;
         }else if(action.startsWith("swap")){
@@ -337,6 +341,7 @@ public class GameState {
         }
 
         if(buildPhase){
+            rollNumber=3;
             hasBuiltInTurn =true;
         }
     }
@@ -406,8 +411,10 @@ public class GameState {
         d.setNumDice(numberOfDice);
         currentPlayer.setResources(currentPlayer.stringToResources(d.rollResources()));
 
-        if(rollNumber == 0 && waitingPlayer.getName() == 'X'){
-            rollNumber=1;
+        if(rollNumber == 0 && waitingPlayer.getName() == 'W'){
+            rollNumber=0;
+        }else{
+            rollNumber =1;
         }
     }
 

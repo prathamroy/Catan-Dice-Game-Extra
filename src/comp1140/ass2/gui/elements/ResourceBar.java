@@ -9,17 +9,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public class ResourceBar extends Group{
-
+    private boolean justRolled = false;
 
     public ResourceBar(double x, double y){
         super();
         this.setLayoutX(x);
-        if(GameState.getInstance().isRollPhase()){
-            this.setLayoutY(y - 50);
-        }else{
-            this.setLayoutY(y);
-        }
-
+        this.setLayoutY(y);
         build();
     }
 
@@ -37,6 +32,7 @@ public class ResourceBar extends Group{
             String action = "keep" + getSelectedResources();
             if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
                 GameState.getInstance().applyAction(action);
+                justRolled = true;
             }
         });
         this.getChildren().add(r);
@@ -47,7 +43,8 @@ public class ResourceBar extends Group{
         this.getChildren().forEach(node -> {
             if(node instanceof  ResourceTile){
                 ResourceTile r= (ResourceTile) node;
-                r.rebuild();
+                r.rebuild(justRolled);
+                if(justRolled){justRolled = false;}
             }else{
                 if(!GameState.getInstance().isRollPhase()){
                     toRemove.add(node);
@@ -57,6 +54,7 @@ public class ResourceBar extends Group{
                         String action = "keep" + getSelectedResources();
                         if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
                             GameState.getInstance().applyAction(action);
+                            justRolled = true;
                         }
                     });
                 }
@@ -65,6 +63,7 @@ public class ResourceBar extends Group{
         toRemove.forEach(node ->{this.getChildren().remove(node);});
 
     }
+
 
     private String getSelectedResources(){
         StringBuilder sb = new StringBuilder();

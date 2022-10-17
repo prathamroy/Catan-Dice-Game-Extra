@@ -21,18 +21,20 @@ public class GamePlay extends Group{
         TurnStatus turnStatus = new TurnStatus();
         this.getChildren().add(turnStatus);
 
+        Button nextTurn = nextTurnButton();
+
         this.setOnMouseClicked(e -> {
+            if(gameState.gameIsOver()){
+                gameOver();
+                return;
+            }
             System.out.println(gameState);
                 turnStatus.build();
                 r.rebuild();
-//            this.getChildren().removeIf(node -> !(node instanceof ResourceBar || node instanceof ResourceTile));
-//            if(!(e.getTarget() instanceof ResourceBar || e.getTarget() instanceof ResourceTile)){
-//               r.rebuild();
-//            }
-//            System.out.println(gameState);
-//            makeBoard();
-            if(!gameState.isRollPhase()){
-                makeNextTurnButton();
+            if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
+                this.getChildren().add(nextTurn);
+            }else if(gameState.isRollPhase()){
+                this.getChildren().remove(nextTurn);
             }
         });
     }
@@ -67,16 +69,36 @@ public class GamePlay extends Group{
         this.getChildren().add(r);
     }
 
-    void makeNextTurnButton(){
+    Button nextTurnButton(){
         Button nextTurn = new Button("End Turn");
         nextTurn.setLayoutX(1000);
         nextTurn.setLayoutY(20);
         nextTurn.setMinHeight(20);
         nextTurn.setFont(new Font(30));
         nextTurn.setOnMouseClicked(mouseEvent -> {
-            GameState.getInstance().nextTurn();
-            this.getChildren().remove(nextTurn);
+            gameState.nextTurn();
+            this.getChildren().clear();
+            makeResourceBar();
+            makeBoard();
+
+            TurnStatus turnStatus = new TurnStatus();
+            this.getChildren().add(turnStatus);
+
+            this.setOnMouseClicked(e -> {
+                System.out.println(gameState);
+                turnStatus.build();
+                r.rebuild();
+                if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
+                    this.getChildren().add(nextTurn);
+                }else if(gameState.isRollPhase()){
+                    this.getChildren().remove(nextTurn);
+                }
+            });
         });
-        this.getChildren().add(nextTurn);
+        return nextTurn;
+    }
+
+    public void gameOver(){
+        this.getChildren().clear();
     }
 }

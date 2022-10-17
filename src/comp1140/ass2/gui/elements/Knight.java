@@ -43,4 +43,9 @@ public class Knight extends ImageView {
         }
         this.setEffect(adjustment);
     }
+
+    @Override
+    public String toString() {
+        return "K" + ((id >=10) ? id : "0" + id);
+    }
 }

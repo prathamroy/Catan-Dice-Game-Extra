@@ -345,10 +345,14 @@ public class CatanDiceExtra {
                 case 'S':
                     //Not a settlement position
                     if(!settlements.contains(loc)) return false;
+                    //Not enough resources
+                    if(resourceMap.getOrDefault('b',0)<1 || resourceMap.getOrDefault('l', 0) <1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1 )return  false;
                     break;
                 case 'T':
-                    //Need a settlement ot build a city
+                    //Need a settlement to build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
+                    //Not enough resources
+                    if(resourceMap.getOrDefault('o', 0) <3 || resourceMap.getOrDefault('g', 0) < 2) return false;
                     break;
             }
         }else if(action.startsWith("trade")){

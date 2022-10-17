@@ -33,12 +33,12 @@ public class Settlement extends ImageView {
             applyTint(owner);
         }
         this.setOnMouseClicked(e ->{
-            String action = "build" + toString();
-            Character actingPlayer = GameState.getInstance().currentPlayer().getName();
+            String action = "build" + this;
+            Character actingPlayer = String.valueOf(GameState.getInstance().currentPlayer().getName()).toLowerCase().toCharArray()[0];
             if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
                 GameState.getInstance().applyAction(action);
+                this.applyTint(actingPlayer);
             }
-            this.applyTint(actingPlayer);
         });
     }
 
