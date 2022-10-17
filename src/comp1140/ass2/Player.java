@@ -369,7 +369,7 @@ public class Player {
         return name + printBuildings();
     }
 
-    public static HashMap<String, ArrayList<String>> roadToAdjMap(String[] roadList){
+    public HashMap<String, ArrayList<String>> roadToAdjMap(String[] roadList){
         HashMap<String, ArrayList<String>> adjMap = new HashMap();
 
         for(int i = 0; i< roadList.length; i++){
@@ -392,7 +392,8 @@ public class Player {
         return adjMap;
     }
 
-    public static int longestRoad(String playerState) {
+    public int longestRoad() {
+        String playerState = toString();
         String[] road = getRoads(playerState)[0];
         if(road.length == 0 || road.length == 1||road.length == 2){
             return  road.length;
@@ -400,7 +401,7 @@ public class Player {
         return longestRoadHelper(playerState);
     }
 
-    public static int longestRoadHelper(String playerState){
+    public int longestRoadHelper(String playerState){
         String[] road = getRoads(playerState)[0];
         HashMap <String, ArrayList <String>> roadMap = roadToAdjMap(road);
         int length1 = 0;
@@ -414,7 +415,7 @@ public class Player {
         return length1;
     }
 
-    public static int lengthOfLongestRoadInNode(String current,ArrayList<String> roadsCounted,HashMap<String, ArrayList<String>> roadMap) {
+    public int lengthOfLongestRoadInNode(String current,ArrayList<String> roadsCounted,HashMap<String, ArrayList<String>> roadMap) {
         ArrayList<String> nodesToBeVisited = new ArrayList<>();
         ArrayList<String> nodesAdjacent = roadMap.get(current);
         for (String i :nodesAdjacent) {
@@ -437,7 +438,7 @@ public class Player {
         }
     }
 
-    public static String[][] getRoads(String playerState){
+    public String[][] getRoads(String playerState){
         ArrayList<String> roads = new ArrayList<>();
         int i = 1;
         while (i < playerState.length()) {
