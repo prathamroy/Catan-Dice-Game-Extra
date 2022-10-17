@@ -428,6 +428,10 @@ public class GameState {
 //        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4650XW00X00")));
 //    }
 
+    public static void main(String[] args) {
+        System.out.println(Arrays.deepToString(new GameState().generateRollActionSequences("X61glmwwwWR0004R0104R0408S00XJ06R1520W01X00")));
+    }
+
     //  all action sequences for start game
     public String[][] generateSetUpActionSequences(String boardState) {
         //set-up stage
@@ -459,6 +463,42 @@ public class GameState {
             return buildRoads;
         }
         return null;
+    }
+
+    public String[][] generateRollActionSequences(String boardState) {
+        // roll phase
+        GameState game = new GameState(boardState);
+        ArrayList<String> keep = new ArrayList<>();
+
+        LinkedHashMap<Character, Integer> resources = game.currentPlayer.getResources();
+
+        for (int b = 0; b <= resources.get('b'); b++) {
+            for (int g = 0; g <= resources.get('g'); g++) {
+                for (int l = 0; l <= resources.get('l'); l++) {
+                    for (int m = 0; m <= resources.get('m'); m++) {
+                        for (int o = 0; o <= resources.get('o'); o++) {
+                            for (int w = 0; w <= resources.get('w'); w++) {
+                                String string = Character.toString('b').repeat(b) +
+                                                Character.toString('g').repeat(g) +
+                                                Character.toString('l').repeat(l) +
+                                                Character.toString('m').repeat(m) +
+                                                Character.toString('o').repeat(o) +
+                                                Character.toString('w').repeat(w);
+                                keep.add(string);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        String[][] rolls = new String[keep.size()][];
+        for (int i = 0; i < keep.size(); i++) {
+            rolls[i] = new String[] {"keep" + keep.get(i)};
+        }
+        System.out.println(boardState);
+        System.out.println(keep);
+        System.out.println(keep.size());
+        return rolls;
     }
 
 

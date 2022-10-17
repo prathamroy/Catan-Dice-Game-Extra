@@ -533,8 +533,11 @@ public class CatanDiceExtra {
         GameState g = new GameState(boardState);
         if (boardState.charAt(1) == 0) {
             return g.generateSetUpActionSequences(boardState);
+        } else if (boardState.charAt(1) == 3) {
+            return null;
+        } else {
+            return g.generateRollActionSequences(boardState);
         }
-        return null;
     }
 
     /**
