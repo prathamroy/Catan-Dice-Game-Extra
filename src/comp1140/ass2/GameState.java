@@ -20,6 +20,8 @@ public class GameState {
 
     private ArrayList<String> orderedCoastal = new ArrayList<>();
 
+    private ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
+
     private int numberOfDice;
     private int rollNumber;
 
@@ -29,7 +31,6 @@ public class GameState {
     Dice d;
 
     GameState(){
-        ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
         allNodes.add(new ArrayList<>(Arrays.asList("00", "01", "02")));
         allNodes.add(new ArrayList<>(Arrays.asList("03", "04", "05", "06")));
         allNodes.add(new ArrayList<>(Arrays.asList("07", "08", "09", "10")));
@@ -428,9 +429,10 @@ public class GameState {
 //        System.out.println(Arrays.deepToString(new GameState().generateSetUpActionSequences("X00WR4650XW00X00")));
 //    }
 
-    public static void main(String[] args) {
-        System.out.println(Arrays.deepToString(new GameState().generateRollActionSequences("X61glmwwwWR0004R0104R0408S00XJ06R1520W01X00")));
-    }
+    // roll phase test
+//    public static void main(String[] args) {
+//        System.out.println(Arrays.deepToString(new GameState().generateRollActionSequences("X61glmwwwWR0004R0104R0408S00XJ06R1520W01X00")));
+//    }
 
     //  all action sequences for start game
     public String[][] generateSetUpActionSequences(String boardState) {
@@ -501,6 +503,63 @@ public class GameState {
         return rolls;
     }
 
+    //* If the current phase is the Build phase, the sequences should be all
+    //     * non-redundant sequences of trade, swap and build actions that the
+    //     * player can take.
+
+    //        CONSIDER ALL DIFFERENT ORDERS eg of builds
+    //        player can build: CASTLE, ROAD, SETTLEMENT, CITY, KNIGHT
+    //        player can trade: exchange two Gold for one resource of their choice
+    //        player can swap: Knight used once per game to swap a resource of their choice for
+    //        hex resource. 2 desert knights can swap anything for anything (even gold)
+    //        empty sequence also valid
+    //     *
+    //     * In this context, an action sequence is considered non-redundant if
+    //     * 1. All resources gained through trade and swap actions are totally used.
+    //     *    i.e. the turn finishes with 0 of that resource.
+    //     * 2. A trade action occurs at most once during the action sequence.
+    //     * 3. Gained resources through the trade and swap actions are not later
+    //     *    traded/swapped away.
+    //     * 4. The empty sequence is always non-redundant (i.e. the player takes no
+    //     *    action).
+    //     *
+    //     * Note, there are other sources of redundancy in action sequences besides the
+    //     * ones that are listed here. One of the more noteworthy ones is the ordering of
+    //     * actions within a sequence whereby two different action sequences may result
+    //     * in the same state when applied. While this is not relevant for this task, it
+    //     * may prove useful to consider this for your "smart" game AI in task 14.
+    //     *
+    //     * In the build phase, one of the possible sequences is always to end
+    //     * the player's turn without taking any action, i.e., an empty sequence.
+    public String[][] generateBuildActionSequences(String boardState) {
+        //build phase
+        GameState game = new GameState();
+        LinkedHashMap<Character, Integer> resources = game.currentPlayer.getResources();
+        game.getW().getBuildingsOfType(Building.BuildingType.ROAD);
+        return null;
+    }
+
+    public boolean isSettlementNode(String node) {
+        for (int i = 0; i <= 4; i += 2) {
+            if (allNodes.get(i).contains(node)) {
+                return true;
+            }
+        }
+        for (int i = 7; i <= 11; i += 2) {
+            if (allNodes.get(i).contains(node)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean isCityNode(String node) {
+        ArrayList<String> cities =
+                new ArrayList<>(Arrays.asList("01", "07", "10", "17", "18", "19", "34", "35", "36", "43", "46", "52"));
+        return cities.contains(node);
+    }
+
+
 
 
     // returns array list of all nodes not distance 5 apart from road
@@ -518,6 +577,8 @@ public class GameState {
         }
         return badNodes;
     }
+
+
 
     String[] borderingRoads(int tile){
         String[][] borderRoads = new String[][]{
