@@ -61,9 +61,13 @@ public class Piece extends Group {
         public void handle(MouseEvent mouseEvent) {
             String action = "buildK" + ((id >= 10) ? id : "0"+id);
             GameState gameState = GameState.getInstance();
-            if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
-                gameState.applyAction(action);
-                makeKnight();
+            if(idToKnightType() == '?'){
+                //TODO: 2 KNIGHTS IN MIDDLE SQUARE
+            }else{
+                if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
+                    gameState.applyAction(action);
+                    makeKnight();
+                }
             }
         }
     };
@@ -149,6 +153,7 @@ public class Piece extends Group {
                 case 'b'->{imageUrl+="brick-pile.png";}
                 case 'o'->{imageUrl+="stone-pile.png";}
                 case 'g'->{imageUrl+="wheat.png";}
+                case '?'->{imageUrl+="question.png";}
                 default -> {imageUrl+="folded-paper.png";}
             }
             Image image = new Image(imageUrl);

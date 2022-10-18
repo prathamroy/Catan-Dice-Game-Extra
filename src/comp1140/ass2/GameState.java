@@ -23,6 +23,8 @@ public class GameState {
     private int numberOfDice;
     private int rollNumber;
 
+    private int numberOfPlayers = 2;
+
     private final static GameState gameState = new GameState("W00WXW00X00");
 
     private boolean hasBuiltInTurn =false;

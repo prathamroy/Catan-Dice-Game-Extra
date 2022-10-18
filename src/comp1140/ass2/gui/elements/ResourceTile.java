@@ -21,9 +21,17 @@ public class ResourceTile extends Group {
 
     private int keepAmount =0;
 
+    private int tradeAmount =0;
+
+    private boolean swap = false;
+
     private Text amountText;
 
     private Text keepText;
+
+    private Text tradeText;
+    private boolean tradeMode = false;
+    private boolean swapMode = false;
 
     ResourceTile(Character resource, double x, double y, int amount, boolean bottom){
         super();
@@ -39,40 +47,78 @@ public class ResourceTile extends Group {
         makeIcon();
         makeText();
         makeBorders(bottom);
+        makeTradeText();
 
         this.setOnMouseClicked(e ->{
             if(amount == 0) return;
-            if(keepAmount < amount){
-                keepAmount++;
+            if(tradeMode){
+                System.out.println("CLICK TRADE MODE");
+                if(2*tradeAmount < GameState.getInstance().currentPlayer().getResources().get('m')){
+                    tradeAmount ++;
+                }else{
+                    tradeAmount = 0;
+                }
+                makeTradeText();
+            }else if(swapMode){
+
             }else{
-                keepAmount = 0;
+                if(keepAmount < amount){
+                    keepAmount++;
+                }else{
+                    keepAmount = 0;
+                }
             }
-            System.out.println("CLICK " + resource);
+            this.getChildren().remove(keepText);
             makeKeepText();
         });
     }
 
-    public void rebuild(boolean justRolled){
+    public void rebuild(boolean justRolled, boolean tradeMode, boolean swapMode){
+        this.tradeMode = tradeMode;
+        this.swapMode =swapMode;
         this.getChildren().remove(amountText);
         this.getChildren().remove(keepText);
+        this.getChildren().remove(tradeText);
         if(justRolled){
             keepAmount = 0;
         }
         amount = GameState.getInstance().currentPlayer().getResources().get(resource);
         this.setOnMouseClicked(e ->{
-            if(amount == 0) return;
-            if(keepAmount < amount){
-                keepAmount++;
+            if(amount == 0 && !tradeMode && !swapMode) return;
+            if(tradeMode){
+                System.out.println("CLICK TRADE MODE");
+                if(2*tradeAmount < GameState.getInstance().currentPlayer().getResources().get('m')){
+                    tradeAmount ++;
+                }else{
+                    tradeAmount = 0;
+                }
+            }else if(swapMode){
+
             }else{
-                keepAmount = 0;
+                if(keepAmount < amount){
+                    keepAmount++;
+                }else{
+                    keepAmount = 0;
+                }
             }
             this.getChildren().remove(keepText);
             makeKeepText();
         });
         makeText();
         makeKeepText();
+        makeTradeText();
     }
 
+    public void makeTradeText(){
+        if(!tradeMode || tradeAmount == 0) return;
+        tradeText = new Text(String.valueOf(tradeAmount));
+        tradeText.setFill(Paint.valueOf("BLACK"));
+        tradeText.setLayoutX(5);
+        tradeText.setLayoutY(20);
+        this.getChildren().add(tradeText);
+        tradeText.toFront();
+        System.out.println("TRADE TEXT" + tradeText);
+    }
 
     private void makeIcon(){
         String imageUrl = "file:assets/";
@@ -134,6 +180,14 @@ public class ResourceTile extends Group {
         keepText.setLayoutY(60);
         this.getChildren().add(keepText);
         keepText.toFront();
+    }
+
+    String tradeString(){
+        StringBuilder sb = new StringBuilder();
+        for(int i =0; i< tradeAmount; i++){
+            sb.append(resource);
+        }
+        return sb.toString();
     }
 
     String resourceString(){
