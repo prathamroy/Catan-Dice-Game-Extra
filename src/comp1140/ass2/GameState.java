@@ -186,6 +186,10 @@ public class GameState {
         d = new Dice(0, numberOfDice);
     }
 
+    public GameState(String boardState, int numberOfPlayers){
+
+    }
+
     public static GameState getInstance() {
         return gameState;
     }
@@ -284,11 +288,29 @@ public class GameState {
             return;
         }else if(action.startsWith("swap")){
             String swap = action.substring(4);
+            ArrayList<Building> knights = p.getBuildingsOfType(Building.BuildingType.UKNIGHT);
+            int lowestId = Integer.MAX_VALUE;
+            Building pickedKnight = null;
+            Building mysteryKnight = null;
+            for(Building knight : knights){
+                if(idToKnightType(knight.getLocation()) == swap.charAt(1) && knight.getLocation() < lowestId){
+                    lowestId = knight.getLocation();
+                    pickedKnight = knight;
+                }else if(idToKnightType(knight.getLocation()) == '?'){
+                    mysteryKnight = knight;
+                }
+            }
+
             pResources.put(swap.charAt(1), pResources.getOrDefault(swap.charAt(1), 0)+1);
             pResources.put(swap.charAt(0), pResources.get(swap.charAt(0))-1);
-            final Building knight = p.getBuildingsOfType(Building.BuildingType.UKNIGHT).get(0);
-            p.addBuilding(new Building(Building.BuildingType.KNIGHT, knight.getLocation()));
-            p.getBuildings().remove(knight);
+            //No resource knights
+            if(pickedKnight == null){
+                p.addBuilding(new Building(Building.BuildingType.KNIGHT, mysteryKnight.getLocation()));
+                p.getBuildings().remove(mysteryKnight);
+            }else{
+                p.addBuilding(new Building(Building.BuildingType.KNIGHT, pickedKnight.getLocation()));
+                p.getBuildings().remove(pickedKnight);
+            }
         }else if(action.startsWith("build")){
             String build = action.substring(5);
             final Building newBuilding = p.stringToBuildings(build).get(0);
@@ -422,6 +444,7 @@ public class GameState {
         }
     }
 
+
 // tests for set up phase
 //    public static void main(String[] args) {
 //        System.out.println(new GameState().adjacencyMap);
@@ -522,6 +545,17 @@ public class GameState {
             }
         }
         return badNodes;
+    }
+
+    Character idToKnightType(int id){
+        Character[] typesOfSquare = new Character[]{
+                'w','g','o',
+                'o','b','l','w',
+                'g','l','?','?','b', 'g',
+                'w','b','l','o',
+                'o','g','w'
+        };
+        return typesOfSquare[id];
     }
 
     String[] borderingRoads(int tile){

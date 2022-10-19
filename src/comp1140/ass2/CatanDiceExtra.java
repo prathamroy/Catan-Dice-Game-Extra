@@ -365,6 +365,14 @@ public class CatanDiceExtra {
             if(!p.hasBuilding(Building.BuildingType.UKNIGHT)) return false;
             String swapResources = action.substring(4);
             if(swapResources.length() <= 1) return false;
+            boolean hasKnight = false;
+            for(Building knight: p.getBuildingsOfType(Building.BuildingType.UKNIGHT)){
+                if(gameState.idToKnightType(knight.getLocation()) == swapResources.charAt(1) || gameState.idToKnightType(knight.getLocation()) == '?'){
+                    hasKnight = true;
+                    break;
+                }
+            }
+            if(!hasKnight) return false;
         }
         return true;
     }

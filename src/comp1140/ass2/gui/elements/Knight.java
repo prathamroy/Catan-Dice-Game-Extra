@@ -1,5 +1,7 @@
 package comp1140.ass2.gui.elements;
 
+import comp1140.ass2.Building;
+import comp1140.ass2.GameState;
 import javafx.scene.effect.ColorAdjust;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -22,24 +24,16 @@ public class Knight extends ImageView {
         this.setPreserveRatio(true);
         this.setFitWidth(40);
         ColorAdjust adjustment = new ColorAdjust();
-
-
-        if(owner == 'w'){
-            if(isUsed){
-                adjustment.setHue(225);
-                adjustment.setSaturation(50);
-            }else{
-                adjustment.setHue(240);
-                adjustment.setSaturation(100);
-            }
+        if(isUsed){
+            adjustment.setHue(245);
+            adjustment.setSaturation(0);
+            adjustment.setBrightness(0.45);
+        }else if(owner == 'w'){
+            adjustment.setHue(240);
+            adjustment.setSaturation(100);
         }else{
-            if(isUsed){
-                adjustment.setHue(0);
-                adjustment.setSaturation(62);
-            }else{
-                adjustment.setHue(0);
-                adjustment.setSaturation(100);
-            }
+            adjustment.setHue(0);
+            adjustment.setSaturation(100);
         }
         this.setEffect(adjustment);
     }
