@@ -20,8 +20,8 @@ declaration: >-
 # Add as many "name+comment" entries as necessary
 # (or remove it altogether if you haven't collaborated with anyone)
 collaboration:
-  - name:
-    comment: >-
+  - name: Michael Ostapenko
+    comment: I (Liz Yevdokimov) benefitted from conversations with Michael Ostapenko about heuristic strategies for AI.
 
 # Use this to list any code that you used that you did not write,
 # aside from code provided by the lecturer.  Provide a comment

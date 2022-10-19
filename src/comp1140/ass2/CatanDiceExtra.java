@@ -3,7 +3,6 @@ import com.sun.media.jfxmedia.events.PlayerStateEvent;
 import comp1140.ass2.gui.Game;
 
 import java.util.*;
-
 public class CatanDiceExtra {
 
     /**
@@ -535,12 +534,14 @@ public class CatanDiceExtra {
     public static String[][] generateAllPossibleActionSequences(String boardState) {
         // FIXME: Task 12
         GameState g = new GameState(boardState);
-        if (boardState.charAt(1) == 0) {
-            return g.generateSetUpActionSequences(boardState);
-        } else if (boardState.charAt(1) == 3) {
-            return null;
-        } else {
-            return g.generateRollActionSequences(boardState);
+        if (g.isStartPhase()) {
+            return g.generateSetUpActionSequences();
+        }
+        else if (g.isBuildPhase()) {
+            return g.generateBuildActionSequences();
+        }
+        else {
+            return g.generateRollActionSequences();
         }
     }
 
@@ -558,11 +559,13 @@ public class CatanDiceExtra {
      * @return array of strings representing the actions the AI will take.
      */
     public static String[] generateAction(String boardState) {
+        GameState g = new GameState(boardState);
         // FIXME: Task 13
-        String[][] allPossible = generateAllPossibleActionSequences(boardState);
-        Random r = new Random();
-        int i = r.nextInt(0, allPossible.length-1);
-        return allPossible[i];
+//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+//        Random r = new Random();
+//        int i = r.nextInt(0, allPossible.length-1);
+//        return allPossible[i];
         // FIXME: Task 14 Implement a "smart" generateAction()
+        return AI.generateActionSeqSmart(g);
     }
 }
