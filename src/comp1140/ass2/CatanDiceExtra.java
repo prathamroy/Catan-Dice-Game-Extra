@@ -381,9 +381,10 @@ public class CatanDiceExtra {
      */
     public static int[] longestRoad(String boardState) {
         GameState gameState = new GameState(boardState);
+        gameState.updateLongestRoad();
         Player w = gameState.getW();
         Player x = gameState.getX();
-        return new int[]{w.longestRoad(),x.longestRoad()};
+        return new int[]{w.getLongestRoad(),x.getLongestRoad()};
     }
 
     /**
@@ -531,7 +532,11 @@ public class CatanDiceExtra {
             return g.generateSetUpActionSequences();
         }
         else if (g.isBuildPhase()) {
-            return g.generateBuildActionSequences();
+            long start = System.currentTimeMillis();
+            String[][] output = g.generateBuildActionSequences();
+            long end = System.currentTimeMillis();
+            System.out.println(end - start);
+            return output;
         }
         else {
             return g.generateRollActionSequences();

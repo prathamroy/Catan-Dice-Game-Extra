@@ -1,8 +1,6 @@
 package comp1140.ass2;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.Random;
+import java.util.*;
 
 public class Dice {
     private int numOfDice;
@@ -18,21 +16,33 @@ public class Dice {
      * @return
      */
     public String rollResources(){
-        Map<Character, Integer> resources = new LinkedHashMap<>(){{
-            put('b', 0);
-            put('g', 0);
-            put('l', 0);
-            put('m', 0);
-            put('o', 0);
-            put('w', 0);
-        }};
+//        Map<Character, Integer> resources = new LinkedHashMap<>(){{
+//            put('b', 0);
+//            put('g', 0);
+//            put('l', 0);
+//            put('m', 0);
+//            put('o', 0);
+//            put('w', 0);
+//        }};
+        int[] resources = new int[]{0,0,0,0,0,0};
         for(int i = 0; i < numOfDice; i++){
             int resource = roll(6);
-            resources.put((Character) resources.keySet().toArray()[resource], resources.get(resources.keySet().toArray()[resource])+1);
+            resources[resource] += 1;
+//            resources.put((Character) resources.keySet().toArray()[resource], resources.get(resources.keySet().toArray()[resource])+1);
         }
+
+        Map<Character, Integer> output = new LinkedHashMap<>(){{
+            put('b', resources[0]);
+            put('g', resources[1]);
+            put('l', resources[2]);
+            put('m', resources[3]);
+            put('o', resources[4]);
+            put('w', resources[5]);
+        }};
+
         StringBuilder sb = new StringBuilder();
-        for(char c : resources.keySet()){
-            for(int i = 0; i < resources.get(c); i++){
+        for(char c : output.keySet()){
+            for(int i = 0; i < output.get(c); i++){
                 sb.append(c);
             }
         }
