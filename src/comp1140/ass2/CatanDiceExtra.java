@@ -570,6 +570,39 @@ public class CatanDiceExtra {
 //        Random r = new Random();
 //        int i = r.nextInt(0, allPossible.length-1);
 //        return allPossible[i];
+
+//        implementing a greedy algorithm for task 13
+//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+//        ArrayList<ArrayList<String>> validPossible = new ArrayList<>();
+//        ArrayList<Integer> points = new ArrayList<>();
+//        for (String[] i : allPossible) {
+//            if (isActionSequenceValid(boardState, i)) {
+//                validPossible.add(new ArrayList<>(Arrays.asList(i)));
+//                String state = applyActionSequence(boardState, i);
+//                GameState g1 = new GameState(state);
+//                String scoreW = g1.getPlayerWScore();
+//                String scoreX = g1.getPlayerXScore();
+//                if (boardState.charAt(0) == 'W') {
+//                    points.add(Integer.parseInt(scoreW));
+//                }
+//                if (boardState.charAt(0) == 'X') {
+//                    points.add(Integer.parseInt(scoreX));
+//                }
+//            }
+//        }
+//        if (validPossible.size() == 0) {
+//            return null;
+//        }
+//        int maximum = Collections.max(points);
+//        int index = 0;
+//        for (int j = 0; j < points.size(); j++) {
+//            if (points.get(j) == maximum) {
+//                index = j;
+//            }
+//        }
+//        ArrayList<String> valid = validPossible.get(index);
+//        return valid.stream().toArray(String[]::new);
+
         // FIXME: Task 14 Implement a "smart" generateAction()
         return AI.generateActionSeqSmart(g);
     }

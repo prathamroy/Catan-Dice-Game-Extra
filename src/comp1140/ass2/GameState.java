@@ -11,7 +11,7 @@ import java.util.*;
 public class GameState {
     private Player w;
     private Player x;
-    private ArrayList<String> splits;
+    private static ArrayList<String> splits;
 
     private Player currentPlayer;
     private Player waitingPlayer;
@@ -231,7 +231,7 @@ public class GameState {
     public String getPlayerXState(){
         return x.toString();
     }
-    public String getPlayerWScore(){
+    public static String getPlayerWScore(){
         return splits.get(3);
     }
     public String getPlayerXScore(){
