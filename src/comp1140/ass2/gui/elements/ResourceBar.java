@@ -1,15 +1,24 @@
 package comp1140.ass2.gui.elements;
 
+import comp1140.ass2.Building;
 import comp1140.ass2.CatanDiceExtra;
 import comp1140.ass2.GameState;
+import comp1140.ass2.Player;
+import comp1140.ass2.gui.Game;
 import javafx.scene.Group;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 
 public class ResourceBar extends Group{
     private boolean justRolled = false;
+    private boolean tradeMode = false;
+
+    private boolean swapMode = false;
+
+    Character[] swapArray = new Character[2];
 
     public ResourceBar(double x, double y){
         super();
@@ -36,6 +45,8 @@ public class ResourceBar extends Group{
             }
         });
         this.getChildren().add(r);
+        makeTradeButton();
+        makeSwapButton();
     }
 
     public void rebuild(){
@@ -43,8 +54,9 @@ public class ResourceBar extends Group{
         this.getChildren().forEach(node -> {
             if(node instanceof  ResourceTile){
                 ResourceTile r= (ResourceTile) node;
-                r.rebuild(justRolled);
-                if(justRolled){justRolled = false;}
+                r.rebuild(justRolled, tradeMode, swapMode, swapArray);
+            }else if(node instanceof Button){
+                toRemove.add(node);
             }else{
                 if(!GameState.getInstance().isRollPhase()){
                     toRemove.add(node);
@@ -60,14 +72,19 @@ public class ResourceBar extends Group{
                 }
             }
         });
+        if(justRolled){
+            justRolled = false;
+        }
         toRemove.forEach(node ->{this.getChildren().remove(node);});
-
+        makeTradeButton();
+        makeSwapButton();
     }
 
 
     private String getSelectedResources(){
         StringBuilder sb = new StringBuilder();
         for(Node n : this.getChildren()){
+            //TODO: Add check for number of resources.
             if(n instanceof ResourceTile){
                 ResourceTile t = (ResourceTile) n;
                 sb.append(t.resourceString());
@@ -76,5 +93,84 @@ public class ResourceBar extends Group{
         return sb.toString();
     }
 
+    private String getTradeResources(){
+        StringBuilder sb = new StringBuilder();
+        for(Node n : this.getChildren()){
+            if(n instanceof ResourceTile){
+                ResourceTile t = (ResourceTile) n;
+                sb.append(t.tradeString());
+            }
+        }
+        return sb.toString();
+    }
+
+    private void getSwapResources(){
+        StringBuilder sb = new StringBuilder();
+        for(Node n : this.getChildren()){
+            if(n instanceof ResourceTile){
+                ResourceTile t = (ResourceTile) n;
+                sb.append(t.swapCharacter());
+            }
+        }
+        swapArray[0] = sb.charAt(0);
+        swapArray[1] = sb.charAt(1);
+    }
+
+
+    private void makeSwapButton(){
+        Player currentPlayer = GameState.getInstance().currentPlayer();
+        if(currentPlayer.resourcesToString().length() == 0 || !currentPlayer.hasBuilding(Building.BuildingType.UKNIGHT)) return;
+        Button swapButton = new Button((swapMode) ? "Done" : "Swap");
+        swapButton.setLayoutX(5);
+        swapButton.setLayoutY(-75);
+        swapButton.setOnMouseClicked(mouseEvent -> {
+            if(swapMode){
+                getSwapResources();
+                StringBuilder sb = new StringBuilder().append(swapArray[0]).append(swapArray[1]);
+                String swapResources = sb.toString();
+                swapMode = false;
+                if(swapResources.length()==0){
+                    rebuild();
+                    return;
+                }
+                String action = "swap"+swapResources;
+                if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
+                    GameState.getInstance().applyAction(action);
+                }
+                rebuild();
+            }else{
+                swapMode = true;
+                swapButton.setText("Done");
+                rebuild();
+            }
+        });
+        this.getChildren().add(swapButton);
+    }
+    private void makeTradeButton(){
+        if(GameState.getInstance().currentPlayer().getResources().get('m') < 2) return;
+        Button tradeButton = new Button((tradeMode) ? "Done" : "Trade");
+        tradeButton.setLayoutX(5);
+        tradeButton.setLayoutY(-40);
+        tradeButton.setOnMouseClicked(mouseEvent -> {
+            if(tradeMode){
+                String tradeResources = getTradeResources();
+                tradeMode = false;
+                if(tradeResources.length()==0 || tradeResources.length() > 2* GameState.getInstance().currentPlayer().getResources().get('m')){
+                    rebuild();
+                    return;
+                }
+                String action = "trade"+getTradeResources();
+                if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
+                    GameState.getInstance().applyAction(action);
+                }
+                rebuild();
+            }else{
+                tradeMode = true;
+                tradeButton.setText("Done");
+                rebuild();
+            }
+        });
+        this.getChildren().add(tradeButton);
+    }
 
 }

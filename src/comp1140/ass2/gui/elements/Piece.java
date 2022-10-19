@@ -61,9 +61,13 @@ public class Piece extends Group {
         public void handle(MouseEvent mouseEvent) {
             String action = "buildK" + ((id >= 10) ? id : "0"+id);
             GameState gameState = GameState.getInstance();
-            if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
-                gameState.applyAction(action);
-                makeKnight();
+            if(idToKnightType() == '?'){
+                //TODO: 2 KNIGHTS IN MIDDLE SQUARE
+            }else{
+                if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
+                    gameState.applyAction(action);
+                    makeKnight();
+                }
             }
         }
     };
@@ -121,7 +125,7 @@ public class Piece extends Group {
             }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, posId)){
                 owner = 'x';
             }
-            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.SETTLEMENT, owner);
+            Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.SETTLEMENT, owner, false);
             settlementsLayer.getChildren().add(s);
         }
     }
@@ -131,12 +135,19 @@ public class Piece extends Group {
         if(k == -1) return;
         int posId = idToPositions()[k];
         Character owner = '?';
+        boolean isUpgraded = false;
         if(g.getW().hasBuilding(Building.BuildingType.CITY, posId)){
             owner = 'w';
+            isUpgraded = true;
         }else if(g.getX().hasBuilding(Building.BuildingType.CITY, posId)){
             owner = 'x';
+            isUpgraded = true;
+        }else if(g.getW().hasBuilding(Building.BuildingType.SETTLEMENT, posId)){
+            owner = 'w';
+        }else if(g.getX().hasBuilding(Building.BuildingType.SETTLEMENT, posId)){
+            owner = 'x';
         }
-        Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.CITY, owner);
+        Settlement s = new Settlement(x+ 85*Math.sin(k*Math.PI/3), y -85*Math.cos(k*Math.PI/3), posId, Settlement.SettlementType.CITY, owner, isUpgraded);
         settlementsLayer.getChildren().add(s);
 
     }
@@ -149,6 +160,7 @@ public class Piece extends Group {
                 case 'b'->{imageUrl+="brick-pile.png";}
                 case 'o'->{imageUrl+="stone-pile.png";}
                 case 'g'->{imageUrl+="wheat.png";}
+                case '?'->{imageUrl+="question.png";}
                 default -> {imageUrl+="folded-paper.png";}
             }
             Image image = new Image(imageUrl);

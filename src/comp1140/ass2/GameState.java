@@ -1,12 +1,8 @@
 package comp1140.ass2;
 
 import gittest.A;
-import gittest.B;
 
 import java.util.*;
-
-import static comp1140.ass2.Player.allRoads;
-import static comp1140.ass2.Player.getRoads;
 
 //import static comp1140.ass2.CatanDiceExtra.isActionValid;
 //import static comp1140.ass2.Player.allRoads;
@@ -32,6 +28,8 @@ public class GameState {
 
     private int numberOfDice;
     private int rollNumber;
+
+    private int numberOfPlayers = 2;
 
     private final static GameState gameState = new GameState("W00WXW00X00");
 
@@ -203,6 +201,10 @@ public class GameState {
         d = new Dice(0, numberOfDice);
     }
 
+    public GameState(String boardState, int numberOfPlayers){
+
+    }
+
     public static GameState getInstance() {
         return gameState;
     }
@@ -289,7 +291,6 @@ public class GameState {
             }
             //Player doesn't keep all resources
             pResources.replaceAll((Character c, Integer v)->0);
-
             for(Character resource : resources.toCharArray()){
                     pResources.put(resource,pResources.get(resource)+1);
             }
@@ -302,14 +303,32 @@ public class GameState {
             return;
         }else if(action.startsWith("swap")){
             String swap = action.substring(4);
+            ArrayList<Building> knights = p.getBuildingsOfType(Building.BuildingType.UKNIGHT);
+            int lowestId = Integer.MAX_VALUE;
+            Building pickedKnight = null;
+            Building mysteryKnight = null;
+            for(Building knight : knights){
+                if(idToKnightType(knight.getLocation()) == swap.charAt(1) && knight.getLocation() < lowestId){
+                    lowestId = knight.getLocation();
+                    pickedKnight = knight;
+                }else if(idToKnightType(knight.getLocation()) == '?'){
+                    mysteryKnight = knight;
+                }
+            }
+
             pResources.put(swap.charAt(1), pResources.getOrDefault(swap.charAt(1), 0)+1);
             pResources.put(swap.charAt(0), pResources.get(swap.charAt(0))-1);
-            Building knight = p.getBuildingsOfType(Building.BuildingType.UKNIGHT).get(0);
-            p.addBuilding(new Building(Building.BuildingType.KNIGHT, knight.getLocation()));
-            p.getBuildings().remove(knight);
+            //No resource knights
+            if(pickedKnight == null){
+                p.addBuilding(new Building(Building.BuildingType.KNIGHT, mysteryKnight.getLocation()));
+                p.getBuildings().remove(mysteryKnight);
+            }else{
+                p.addBuilding(new Building(Building.BuildingType.KNIGHT, pickedKnight.getLocation()));
+                p.getBuildings().remove(pickedKnight);
+            }
         }else if(action.startsWith("build")){
             String build = action.substring(5);
-            Building newBuilding = p.stringToBuildings(build).get(0);
+            final Building newBuilding = p.stringToBuildings(build).get(0);
             p.addBuilding(newBuilding);
             switch (build.charAt(0)){
                 case 'C'->{
@@ -466,8 +485,6 @@ public class GameState {
     //  all action sequences for start game
     public String[][] generateSetUpActionSequences() {
         //set-up stage
-        System.out.println("set up hi");
-        System.out.println(this.toString());
         ArrayList<String> roads = new ArrayList<>();
         System.out.println(this.coastalRoads.size());
         for (HashSet<String> road : this.coastalRoads) {
@@ -496,7 +513,6 @@ public class GameState {
             for (int i = 0; i < 19; i++) {
                 buildRoads[i] = new String[] {"buildR" + roads.get(i)};
             }
-            System.out.println(Arrays.deepToString(buildRoads));
             return buildRoads;
         }
         return null;
@@ -978,6 +994,17 @@ public class GameState {
             }
         }
         return badNodes;
+    }
+
+    Character idToKnightType(int id){
+        Character[] typesOfSquare = new Character[]{
+                'w','g','o',
+                'o','b','l','w',
+                'g','l','?','?','b', 'g',
+                'w','b','l','o',
+                'o','g','w'
+        };
+        return typesOfSquare[id];
     }
 
     String[] borderingRoads(int tile){

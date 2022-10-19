@@ -1,6 +1,7 @@
 package comp1140.ass2;
 
 import gittest.A;
+import gittest.C;
 
 import java.util.*;
 public class Player {
@@ -134,8 +135,11 @@ public class Player {
         return holder;
     }
 
-    public void upgradeKnight(int location){
-
+    public boolean isLargestArmy() {
+        return hasLargestArmy;
+    }
+    public boolean isLongestRoad(){
+        return hasLongestRoad;
     }
 
     public void addBuilding(Building b){
@@ -410,6 +414,27 @@ public class Player {
 
     public int getLongestRoad() {
         return longestRoad;
+    }
+
+    public String getSwappableResources(){
+        StringBuilder sb = new StringBuilder();
+        for(Building b : buildings){
+            if(b.getType() == Building.BuildingType.UKNIGHT){
+                sb.append(getResourceFromId(b.getLocation()));
+            }
+        }
+        return sb.toString();
+    }
+
+    private Character getResourceFromId(int id){
+        Character[] typesOfSquare = new Character[]{
+                'w','g','o',
+                'o','b','l','w',
+                'g','l','?', '?','b', 'g',
+                'w','b','l','o',
+                'o','g','w'
+        };
+        return typesOfSquare[id];
     }
 
     public int longestRoadHelper(String playerState){

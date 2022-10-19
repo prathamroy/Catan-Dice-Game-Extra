@@ -364,6 +364,14 @@ public class CatanDiceExtra {
             if(!p.hasBuilding(Building.BuildingType.UKNIGHT)) return false;
             String swapResources = action.substring(4);
             if(swapResources.length() <= 1) return false;
+            boolean hasKnight = false;
+            for(Building knight: p.getBuildingsOfType(Building.BuildingType.UKNIGHT)){
+                if(gameState.idToKnightType(knight.getLocation()) == swapResources.charAt(1) || gameState.idToKnightType(knight.getLocation()) == '?'){
+                    hasKnight = true;
+                    break;
+                }
+            }
+            if(!hasKnight) return false;
         }
         return true;
     }
@@ -448,7 +456,6 @@ public class CatanDiceExtra {
      * @return true if the sequence is executable, false otherwise.
      */
     public static boolean isActionSequenceValid(String boardState, String[] actionSequence) {
-        //isActionValid needs to be updated for Knights otherwise this logic should be sound.
         GameState g = new GameState(boardState);
         for(String action : actionSequence){
             if(!isActionValid(g.toString(), action)) return false;

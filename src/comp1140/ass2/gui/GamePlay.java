@@ -6,6 +6,8 @@ import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.text.Font;
 
+import java.util.List;
+
 
 public class GamePlay extends Group{
 
@@ -17,6 +19,7 @@ public class GamePlay extends Group{
         super();
         makeBoard();
         makeResourceBar();
+        makePlayerInfo();
 
         TurnStatus turnStatus = new TurnStatus();
         this.getChildren().add(turnStatus);
@@ -63,6 +66,16 @@ public class GamePlay extends Group{
         this.getChildren().add(castles);
         castles.toFront();
     }
+    void makePlayerInfo(){
+        PlayerInfo p1 = new PlayerInfo(gameState.getW());
+        p1.setLayoutX(1000);
+        p1.setLayoutY(100);
+        PlayerInfo p2 = new PlayerInfo(gameState.getX());
+        p2.setLayoutX(1000);
+        p2.setLayoutY(250);
+
+        this.getChildren().addAll(List.of(p1, p2));
+    }
 
     void makeResourceBar(){
         r = new ResourceBar(50, 140);
@@ -80,6 +93,7 @@ public class GamePlay extends Group{
             this.getChildren().clear();
             makeResourceBar();
             makeBoard();
+            makePlayerInfo();
 
             TurnStatus turnStatus = new TurnStatus();
             this.getChildren().add(turnStatus);
