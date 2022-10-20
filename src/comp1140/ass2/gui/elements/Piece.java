@@ -93,7 +93,7 @@ public class Piece extends Group {
                 knight = new Knight(id, 'x',true);
             }
             if(knight != null){
-                knight.setLayoutX(knight.getLayoutX()-10);
+                knight.setLayoutX(knight.getLayoutX()-20);
             }
 
             if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, 10)){
@@ -108,7 +108,7 @@ public class Piece extends Group {
             if(knight == null && secondKnight == null) return;
 
             if(secondKnight != null){
-                secondKnight.setLayoutX(secondKnight.getLayoutX()+10);
+                secondKnight.setLayoutX(secondKnight.getLayoutX()+20);
                 this.getChildren().add(secondKnight);
                 secondKnight.toFront();
             }

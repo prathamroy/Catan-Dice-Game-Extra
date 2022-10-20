@@ -27,16 +27,15 @@ public class Game extends Application {
 
     @Override
     public void start(Stage stage) throws Exception {
-        GamePlay g = new GamePlay();
-        Scene scene = new Scene(g, WINDOW_WIDTH, WINDOW_HEIGHT);
+        SceneManager s = new SceneManager();
+        Scene scene = new Scene(s, WINDOW_WIDTH, WINDOW_HEIGHT);
         scene.setFill(Color.SANDYBROWN);
         //TODO: REMOVE AFTER FOR PRODUCTION
         scene.setOnKeyPressed(keyEvent -> {
             if(keyEvent.getCode() == KeyCode.Z){
-                makeDebug(g);
+                makeDebug(s);
             }
         });
-
 
         stage.setScene(scene);
         stage.setTitle("Settlers of Catan");
@@ -49,7 +48,6 @@ public class Game extends Application {
     }
 
     public void makeDebug(Group g){
-        System.out.println("DEBUGGER");
         Group debugGroup = new Group();
         debugGroup.setLayoutX(1000);
         debugGroup.setLayoutY(600);

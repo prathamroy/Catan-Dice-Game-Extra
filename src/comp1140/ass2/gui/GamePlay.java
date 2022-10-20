@@ -4,6 +4,7 @@ import comp1140.ass2.GameState;
 import comp1140.ass2.gui.elements.*;
 import javafx.event.EventHandler;
 import javafx.scene.Group;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
@@ -19,7 +20,7 @@ public class GamePlay extends Group{
     private final Group roadLayer = new Group();
     private final Group settlementsLayer = new Group();
     private ResourceBar r;
-    GamePlay(){
+    GamePlay(SceneManager s ,boolean isAI){
         super();
         makeBoard();
         makeResourceBar();
@@ -47,7 +48,7 @@ public class GamePlay extends Group{
 
         this.setOnMouseReleased(e->{
             if(gameState.gameIsOver()){
-                gameOver();
+                s.gameOver();
                 return;
             }
             System.out.println(gameState);
