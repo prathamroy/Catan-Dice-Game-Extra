@@ -1,5 +1,6 @@
 package comp1140.ass2.gui;
 
+import comp1140.ass2.AI;
 import comp1140.ass2.GameState;
 import comp1140.ass2.gui.elements.*;
 import javafx.event.EventHandler;
@@ -19,12 +20,15 @@ public class GamePlay extends Group{
     final GameState gameState = GameState.getInstance();
     private final Group roadLayer = new Group();
     private final Group settlementsLayer = new Group();
+    private boolean isAi = false;
     private ResourceBar r;
     GamePlay(SceneManager s ,boolean isAI){
         super();
         makeBoard();
         makeResourceBar();
         makePlayerInfo();
+        this.isAi = isAI;
+
 
         TurnStatus turnStatus = new TurnStatus();
         this.getChildren().add(turnStatus);
@@ -114,6 +118,10 @@ public class GamePlay extends Group{
         nextTurn.setOnMouseClicked(mouseEvent -> {
             gameState.nextTurn();
             this.getChildren().clear();
+            if(isAi && gameState.currentPlayer().getName() == 'X'){
+                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
+                gameState.nextTurn();
+            }
             makeResourceBar();
             makeBoard();
             makePlayerInfo();
