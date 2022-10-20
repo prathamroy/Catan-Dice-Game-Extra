@@ -540,10 +540,16 @@ public class CatanDiceExtra {
             return g.generateSetUpActionSequences();
         }
         else if (g.isBuildPhase()) {
-            long start = System.currentTimeMillis();
-            String[][] output = g.generateBuildActionSequences();
-            long end = System.currentTimeMillis();
-            System.out.println(end - start);
+            ArrayList<ArrayList<String>> builds = g.generateBuildActionSequences();
+            String[][] output = builds.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new);
+//            String[][] output = new String[builds.size()][];
+//            for (int i = 0; i < output.length; i++) {
+//                String[] b = new String[builds.get(i).size()];
+//                for (int j = 0; j < b.length; i++) {
+//                    b[j] = builds.get(i).get(j);
+//                }
+//                output[i] = b;
+//            }
             return output;
         }
         else {
@@ -604,7 +610,11 @@ public class CatanDiceExtra {
 //        ArrayList<String> valid = validPossible.get(index);
 //        return valid.stream().toArray(String[]::new);
 
+        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+        Random r = new Random();
+        int i = r.nextInt(0, allPossible.length-1);
+        return allPossible[i];
         // FIXME: Task 14 Implement a "smart" generateAction()
-        return AI.generateActionSeqSmart(g);
+//        return AI.generateActionSeqSmart(g);
     }
 }
