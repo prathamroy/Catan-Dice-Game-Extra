@@ -2,8 +2,12 @@ package comp1140.ass2.gui;
 
 import comp1140.ass2.GameState;
 import comp1140.ass2.gui.elements.*;
+import javafx.event.EventHandler;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.text.Font;
 
 import java.util.List;
@@ -40,6 +44,24 @@ public class GamePlay extends Group{
                 this.getChildren().remove(nextTurn);
             }
         });
+
+        this.setOnMouseReleased(e->{
+            if(gameState.gameIsOver()){
+                gameOver();
+                return;
+            }
+            System.out.println(gameState);
+            turnStatus.build();
+            r.rebuild();
+            if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
+                this.getChildren().add(nextTurn);
+            }else if(gameState.isRollPhase()){
+                this.getChildren().remove(nextTurn);
+            }
+        });
+
+
+
     }
 
     void makeBoard(){
@@ -111,6 +133,7 @@ public class GamePlay extends Group{
         });
         return nextTurn;
     }
+
 
     public void gameOver(){
         this.getChildren().clear();

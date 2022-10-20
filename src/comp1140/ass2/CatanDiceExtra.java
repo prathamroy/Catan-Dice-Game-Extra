@@ -28,7 +28,6 @@ public class CatanDiceExtra {
         //Check Player W BoardState
         if(! checkPlayerBoardState(splits.get(1))) return false;
         //Check Player X BoardState
-        if(! checkPlayerBoardState(splits.get(2))) return false;
         //Check Player W comes before Player X
         if(splits.get(1).charAt(0) != 'W' || splits.get(2).charAt(0) != 'X' ) return false;
         //Check Player W Score
@@ -346,12 +345,14 @@ public class CatanDiceExtra {
                     if(!settlements.contains(loc)) return false;
                     //Not enough resources
                     if(resourceMap.getOrDefault('b',0)<1 || resourceMap.getOrDefault('l', 0) <1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1 )return  false;
+                    if(!p.hasRoadToPoint(loc)) return false;
                     break;
                 case 'T':
                     //Need a settlement to build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
                     //Not enough resources
                     if(resourceMap.getOrDefault('o', 0) <3 || resourceMap.getOrDefault('g', 0) < 2) return false;
+                    if(!p.hasRoadToPoint(loc)) return false;
                     break;
             }
         }else if(action.startsWith("trade")){

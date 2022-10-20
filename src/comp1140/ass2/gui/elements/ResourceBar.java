@@ -32,7 +32,7 @@ public class ResourceBar extends Group{
         int k=0;
         LinkedHashMap<Character, Integer> resourceMap = GameState.getInstance().currentPlayer().getResources();
         for(Character resource : resourceMap.keySet()){
-            ResourceTile tile = new ResourceTile(resource, 0, k*70, resourceMap.get(resource), (k==resourceMap.keySet().size()-1));
+            ResourceTile tile = new ResourceTile(resource, 0, k*70, resourceMap.get(resource), this);
             this.getChildren().add(tile);
             k++;
         }
@@ -116,33 +116,46 @@ public class ResourceBar extends Group{
         swapArray[1] = sb.charAt(1);
     }
 
+    public void applySwapDrop(Character c, double x, double y){
+        ResourceTile tile = getNearest(x,y);
+        Character resource = tile.getResource();
+        String swapAction = new StringBuilder().append("swap").append(c).append(resource).toString();
+        if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), swapAction)){
+            GameState.getInstance().applyAction(swapAction);
+            System.out.println("VALID SWAP");
+        }
+        rebuild();
+    }
+
+    ResourceTile getNearest(double x, double y){
+        ResourceTile nearest = null;
+        double smallestDistance = Double.MAX_VALUE;
+        for(Node n : this.getChildren()){
+            if(n instanceof ResourceTile){
+                ResourceTile r = (ResourceTile) n;
+                double tileDistance = r.distance(x,y);
+                if(tileDistance < smallestDistance){
+                    nearest = r;
+                    smallestDistance = tileDistance;
+                }
+            }
+        }
+        return nearest;
+    }
 
     private void makeSwapButton(){
         Player currentPlayer = GameState.getInstance().currentPlayer();
         if(currentPlayer.resourcesToString().length() == 0 || !currentPlayer.hasBuilding(Building.BuildingType.UKNIGHT)) return;
-        Button swapButton = new Button((swapMode) ? "Done" : "Swap");
+        Button swapButton = new Button((swapMode) ? "Cancel" : "Swap");
         swapButton.setLayoutX(5);
         swapButton.setLayoutY(-75);
         swapButton.setOnMouseClicked(mouseEvent -> {
             if(swapMode){
-                getSwapResources();
-                StringBuilder sb = new StringBuilder().append(swapArray[0]).append(swapArray[1]);
-                String swapResources = sb.toString();
                 swapMode = false;
-                if(swapResources.length()==0){
-                    rebuild();
-                    return;
-                }
-                String action = "swap"+swapResources;
-                if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
-                    GameState.getInstance().applyAction(action);
-                }
-                rebuild();
             }else{
                 swapMode = true;
-                swapButton.setText("Done");
-                rebuild();
             }
+            rebuild();
         });
         this.getChildren().add(swapButton);
     }

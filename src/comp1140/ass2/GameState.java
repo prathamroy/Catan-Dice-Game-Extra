@@ -11,6 +11,8 @@ import java.util.*;
 public class GameState {
     private Player w;
     private Player x;
+    private Player y;
+    private Player z;
     private ArrayList<String> splits;
 
     private Player currentPlayer;
@@ -202,7 +204,12 @@ public class GameState {
     }
 
     public GameState(String boardState, int numberOfPlayers){
+        this.numberOfPlayers = numberOfPlayers;
+        if(numberOfPlayers == 3){
 
+        }else if(numberOfPlayers == 4){
+
+        }
     }
 
     public static GameState getInstance() {
@@ -216,6 +223,11 @@ public class GameState {
     public Player getX() {
         return x;
     }
+
+    public Player getY(){return y;}
+
+    public Player getZ(){return z;}
+
     public Player currentPlayer(){
         return currentPlayer;
     }
@@ -379,6 +391,7 @@ public class GameState {
                 pResources.put('m', pResources.get('m')-2);
                 pResources.put(c, pResources.getOrDefault(c,0) +1);
             }
+            buildPhase=true;
         }
 
         if(buildPhase){

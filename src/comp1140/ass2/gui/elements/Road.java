@@ -20,15 +20,11 @@ public class Road extends Rectangle {
         this.getTransforms().add(r);
 
         this.setOnMouseClicked(e -> {
-            double clickX = e.getX();
-            double clickY = e.getY();
             Player actingPlayer = gameState.currentPlayer();
             if(CatanDiceExtra.isActionValid(gameState.toString(), "build"+toString())){
                 System.out.println("VALID ACTION");
                 gameState.applyAction("build"+toString());
                 this.setFill(ColourManager.colourFromName(actingPlayer.getName()));
-//                Dialogue d= new Dialogue(clickX, clickY, "Confirm Build", "Would you like to build " + toString() + "?", toString());
-//                this.getScene().getRoot().
             }
         });
 
