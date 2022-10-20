@@ -15,7 +15,8 @@ import java.util.ArrayList;
 public class Piece extends Group {
     private Hexagon hexagon;
 
-    private Knight knight;
+    private Knight knight = null;
+    private Knight secondKnight = null;
 
     private ArrayList<Road> roads;
 
@@ -59,15 +60,21 @@ public class Piece extends Group {
     EventHandler<MouseEvent> eventHandler = new EventHandler<MouseEvent>() {
         @Override
         public void handle(MouseEvent mouseEvent) {
-            String action = "buildK" + ((id >= 10) ? id : "0"+id);
+            int knightId = (id >=10) ? id+1 : id;
+            String action = "buildK" + ((knightId >= 10) ? knightId : "0"+knightId);
             GameState gameState = GameState.getInstance();
             if(idToKnightType() == '?'){
                 //TODO: 2 KNIGHTS IN MIDDLE SQUARE
-            }else{
-                if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
-                    gameState.applyAction(action);
-                    makeKnight();
+                if(gameState.currentPlayer().hasBuilding(Building.BuildingType.UKNIGHT, 9) || gameState.currentPlayer().hasBuilding(Building.BuildingType.KNIGHT, 9)){
+                    //Build knight 10
+                    action = "buildK10";
+                }else{
+                    action = "buildK09";
                 }
+            }
+            if(CatanDiceExtra.isActionValid(gameState.toString(), action)){
+                gameState.applyAction(action);
+                makeKnight();
             }
         }
     };
@@ -75,17 +82,51 @@ public class Piece extends Group {
 
     private void makeKnight(){
         GameState g = GameState.getInstance();
-        if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, id)){
-            knight = new Knight(id, 'w',false);
-        }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, id)){
-            knight = new Knight(id, 'w',true );
-        }else if(g.getX().hasBuilding(Building.BuildingType.UKNIGHT, id)){
-            knight = new Knight(id, 'x',false);
-        }else if(g.getX().hasBuilding(Building.BuildingType.KNIGHT, id)){
-            knight = new Knight(id, 'x',true);
+        if(id == 9){
+            if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, 9)){
+                knight = new Knight(id, 'w',false);
+            }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, 9)){
+                knight = new Knight(id, 'w',true );
+            }else if(g.getX().hasBuilding(Building.BuildingType.UKNIGHT, 9)){
+                knight = new Knight(id, 'x',false);
+            }else if(g.getX().hasBuilding(Building.BuildingType.KNIGHT, 9)){
+                knight = new Knight(id, 'x',true);
+            }
+            if(knight != null){
+                knight.setLayoutX(knight.getLayoutX()-20);
+            }
+
+            if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, 10)){
+                secondKnight = new Knight(id, 'w',false);
+            }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, 10)){
+                secondKnight = new Knight(id, 'w',true );
+            }else if(g.getX().hasBuilding(Building.BuildingType.UKNIGHT, 10)){
+                secondKnight = new Knight(id, 'x',false);
+            }else if(g.getX().hasBuilding(Building.BuildingType.KNIGHT, 10)){
+                secondKnight = new Knight(id, 'x',true);
+            }
+            if(knight == null && secondKnight == null) return;
+
+            if(secondKnight != null){
+                secondKnight.setLayoutX(secondKnight.getLayoutX()+20);
+                this.getChildren().add(secondKnight);
+                secondKnight.toFront();
+            }
         }else{
-            return;
+            int knightId = (id >=10) ? id+1 : id;
+            if(g.getW().hasBuilding(Building.BuildingType.UKNIGHT, knightId)){
+                knight = new Knight(id, 'w',false);
+            }else if(g.getW().hasBuilding(Building.BuildingType.KNIGHT, knightId)){
+                knight = new Knight(id, 'w',true );
+            }else if(g.getX().hasBuilding(Building.BuildingType.UKNIGHT, knightId)){
+                knight = new Knight(id, 'x',false);
+            }else if(g.getX().hasBuilding(Building.BuildingType.KNIGHT, knightId)){
+                knight = new Knight(id, 'x',true);
+            }else{
+                return;
+            }
         }
+
         this.getChildren().add(knight);
         knight.toFront();
     }

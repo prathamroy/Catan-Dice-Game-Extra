@@ -42,17 +42,33 @@ code:
 # Add as many "url+licence+comment" entries as necessary
 # (or remove it altogether if you haven't used any external assets)
 assets:
-  - comment: <a href="https://www.flaticon.com/free-icons/knight" title="knight icons">Knight icons created by Freepik - Flaticon</a>
-    url:
-    licence:
-  - comment: <a href="https://www.flaticon.com/free-icons/haunted-house" title="haunted house icons">Haunted house icons created by Freepik - Flaticon</a>
-  - comment: <a href="https://www.flaticon.com/free-icons/home" title="home icons">Home icons created by Ayub Irawan - Flaticon</a>
+  - comment: Settlers of Catan Icons (brick-pile.png, cash.png, folded-paper.png, honeycomb.png, rolled-cloth.png, sheep.png, stone-pile.png, wheat.png, wood-pile.png)
+    url: https://game-icons.net/tags/catan.html
+    licence: CC BY 2.0
+  - comment: castle.png
+    url: https://www.flaticon.com/free-icons/castle
+    licence: Flaticon License
+  - comment: city.png
+    url: https://www.flaticon.com/free-icons/haunted-house
+    licence: Flaticon License
+  - comment: dice.png
+    url: https://www.flaticon.com/free-icons/dice
+    licence: Flaticon License
+  - comment: knight.png
+    url: https://www.flaticon.com/free-icons/knight
+    licence: Flaticon License
+  - comment: question.png
+    url: https://www.flaticon.com/free-icons/question
+    licence: Flaticon License
+  - comment: settlement.png
+    url: https://www.flaticon.com/free-icons/home
+    licence: Flaticon License
 
 # Sign *your* name and uids here. (Remove entries if you have fewer
 # than three members.)
 signatures:
-  - name:
-    uid:
+  - name: Felix O'Brien
+    uid: u7490752
   - name:
     uid:
   - name:

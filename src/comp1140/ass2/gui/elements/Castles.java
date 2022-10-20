@@ -12,16 +12,16 @@ import javafx.scene.paint.Color;
 
 public class Castles extends Group {
     final GameState gameState = GameState.getInstance();
-    public Castles(GameState g){
+    public Castles(){
         double[] locsX = new double[]{950, 950, 250, 250};
         double[] locsY = new double[]{100, 600, 600, 100};
 
         for(int i = 0; i < 4; i++){
             String colour = "WHITE";
-            if(g.getX().hasBuilding(Building.BuildingType.CASTLE, i)){
+            if(gameState.getX().hasBuilding(Building.BuildingType.CASTLE, i)){
                 colour = "RED";
                 //RED
-            }else if(g.getW().hasBuilding(Building.BuildingType.CASTLE, i)){
+            }else if(gameState.getW().hasBuilding(Building.BuildingType.CASTLE, i)){
                 colour = "BLUE";
                 //BLUE
             }

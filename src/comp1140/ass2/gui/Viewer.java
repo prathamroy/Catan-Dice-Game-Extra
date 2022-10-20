@@ -5,6 +5,7 @@ import comp1140.ass2.GameState;
 import comp1140.ass2.gui.elements.Castles;
 import comp1140.ass2.gui.elements.Piece;
 import comp1140.ass2.gui.elements.ResourceBar;
+import gittest.B;
 import javafx.application.Application;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -37,7 +38,7 @@ public class Viewer extends Application {
     void displayState(String boardState) {
         final Group roadLayer = new Group();
         final Group settlementsLayer = new Group();
-        GameState gameState = new GameState(boardState);
+        GameState.setInstance(boardState);
         int[] columns = new int[]{3,4,5,4,3};
         double hexHeight = 80;
         int id = 0;
@@ -58,7 +59,7 @@ public class Viewer extends Application {
         root.getChildren().add(settlementsLayer);
         settlementsLayer.toFront();
 
-        Castles castles = new Castles(gameState);
+        Castles castles = new Castles();
         root.getChildren().add(castles);
         castles.toFront();
 

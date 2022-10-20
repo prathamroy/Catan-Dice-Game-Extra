@@ -2,6 +2,7 @@ package comp1140.ass2.gui.elements;
 
 import comp1140.ass2.GameState;
 import javafx.event.EventHandler;
+import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -35,12 +36,27 @@ public class ResourceTile extends Group {
 
     private Rectangle background;
 
-    ResourceTile(Character resource, double x, double y, int amount, boolean bottom){
+    private double x;
+    private double y;
+
+    double lastX;
+    double lastY;
+
+    boolean isDragging = false;
+
+    private ResourceBar parent;
+
+    ResourceTile(Character resource, double x, double y, int amount, ResourceBar r){
         super();
         this.resource = resource;
+        this.x=x;
+        this.y=y;
         this.setLayoutX(x);
         this.setLayoutY(y);
+        lastX =x;
+        lastY =y;
         this.amount = amount;
+        this.parent =r;
 
         background = new Rectangle(0,0,70,70);
         background.setFill(Paint.valueOf("GREY"));
@@ -48,21 +64,18 @@ public class ResourceTile extends Group {
 
         makeIcon();
         makeText();
-        makeBorders(bottom);
+        makeBorders();
         makeTradeText();
 
         this.setOnMouseClicked(e ->{
             if(amount == 0) return;
             if(tradeMode){
-                System.out.println("CLICK TRADE MODE");
                 if(2*tradeAmount < GameState.getInstance().currentPlayer().getResources().get('m')){
                     tradeAmount ++;
                 }else{
                     tradeAmount = 0;
                 }
                 makeTradeText();
-            }else if(swapMode){
-                swap = !swap;
             }else{
                 if(keepAmount < amount){
                     keepAmount++;
@@ -73,7 +86,34 @@ public class ResourceTile extends Group {
             this.getChildren().remove(keepText);
             makeKeepText();
         });
+
+        setupDrag();
+
     }
+    void setupDrag(){
+        this.setOnMouseDragged(mouseEvent -> {
+            if(swapMode && amount >0){
+                isDragging = true;
+                this.toFront();
+
+                this.setLayoutX(mouseEvent.getSceneX()-50);
+                this.setLayoutY(mouseEvent.getSceneY()-140);
+                lastX = mouseEvent.getSceneX();
+                lastY = mouseEvent.getSceneY();
+            }
+        });
+
+        this.setOnMouseReleased(mouseEvent -> {
+            if(isDragging){
+                parent.applySwapDrop(resource, this.getLayoutX(), this.getLayoutY());
+                this.setLayoutX(x);
+                this.setLayoutY(y);
+                isDragging = false;
+            }
+        });
+
+    }
+
 
     public void rebuild(boolean justRolled, boolean tradeMode, boolean swapMode, Character[] swapArray){
         this.tradeMode = tradeMode;
@@ -93,28 +133,16 @@ public class ResourceTile extends Group {
                 }else{
                     tradeAmount = 0;
                 }
-            }else if(swapMode){
-                if(swapArray[1] == resource){
-                    swap = false;
-                }else if(swapArray[1] != null){
-                        return;
-                }else if(swapArray[0] == resource){
-                    swap = false;
-                }else{
-                    swap = true;
-                }
-            }else{
+            }else if(!swapMode){
                 if(keepAmount < amount){
                     keepAmount++;
                 }else{
                     keepAmount = 0;
                 }
-                swap = false;
             }
             this.getChildren().remove(keepText);
             makeKeepText();
         });
-        background.setFill((swap) ? Paint.valueOf("DARKGREY") : Paint.valueOf("GREY"));
         makeText();
         makeKeepText();
         makeTradeText();
@@ -163,19 +191,19 @@ public class ResourceTile extends Group {
         amountText.toFront();
     }
 
-    private void makeBorders(boolean bottom){
+    private void makeBorders(){
         Rectangle top = new Rectangle(0,0,70,10);
         top.setFill(Paint.valueOf("SADDLEBROWN"));
 
         Rectangle right = new Rectangle(70,0, 70, 10);
         right.getTransforms().add(new Rotate(90, 70,0));
         right.setFill(Paint.valueOf("SADDLEBROWN"));
-        if(bottom){
-            Rectangle b = new Rectangle(-10, 70, 80, 10);
-            b.setFill(Paint.valueOf("SADDLEBROWN"));
-            b.toFront();
-            this.getChildren().add(b);
-        }
+
+        Rectangle b = new Rectangle(-10, 70, 80, 10);
+        b.setFill(Paint.valueOf("SADDLEBROWN"));
+        b.toFront();
+        this.getChildren().add(b);
+
 
         Rectangle left = new Rectangle(0, 0, 70, 10);
         left.getTransforms().add(new Rotate(90));
@@ -220,5 +248,9 @@ public class ResourceTile extends Group {
     }
     Character getResource(){
         return resource;
+    }
+
+    double distance(double x, double y){
+        return Math.sqrt(Math.pow((this.x -x),2) + Math.pow((this.y-y),2));
     }
 }

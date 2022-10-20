@@ -1,9 +1,15 @@
 package comp1140.ass2.gui;
 
+import comp1140.ass2.AI;
 import comp1140.ass2.GameState;
 import comp1140.ass2.gui.elements.*;
+import javafx.event.EventHandler;
 import javafx.scene.Group;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.text.Font;
 
 import java.util.List;
@@ -14,12 +20,15 @@ public class GamePlay extends Group{
     final GameState gameState = GameState.getInstance();
     private final Group roadLayer = new Group();
     private final Group settlementsLayer = new Group();
+    private boolean isAi = false;
     private ResourceBar r;
-    GamePlay(){
+    GamePlay(SceneManager s ,boolean isAI){
         super();
         makeBoard();
         makeResourceBar();
         makePlayerInfo();
+        this.isAi = isAI;
+
 
         TurnStatus turnStatus = new TurnStatus();
         this.getChildren().add(turnStatus);
@@ -40,6 +49,24 @@ public class GamePlay extends Group{
                 this.getChildren().remove(nextTurn);
             }
         });
+
+        this.setOnMouseReleased(e->{
+            if(gameState.gameIsOver()){
+                s.gameOver();
+                return;
+            }
+            System.out.println(gameState);
+            turnStatus.build();
+            r.rebuild();
+            if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
+                this.getChildren().add(nextTurn);
+            }else if(gameState.isRollPhase()){
+                this.getChildren().remove(nextTurn);
+            }
+        });
+
+
+
     }
 
     void makeBoard(){
@@ -62,7 +89,7 @@ public class GamePlay extends Group{
         this.getChildren().add(settlementsLayer);
         settlementsLayer.toFront();
 
-        Castles castles = new Castles(gameState);
+        Castles castles = new Castles();
         this.getChildren().add(castles);
         castles.toFront();
     }
@@ -91,6 +118,10 @@ public class GamePlay extends Group{
         nextTurn.setOnMouseClicked(mouseEvent -> {
             gameState.nextTurn();
             this.getChildren().clear();
+            if(isAi && gameState.currentPlayer().getName() == 'X'){
+                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
+                gameState.nextTurn();
+            }
             makeResourceBar();
             makeBoard();
             makePlayerInfo();
@@ -111,6 +142,7 @@ public class GamePlay extends Group{
         });
         return nextTurn;
     }
+
 
     public void gameOver(){
         this.getChildren().clear();

@@ -28,7 +28,6 @@ public class CatanDiceExtra {
         //Check Player W BoardState
         if(! checkPlayerBoardState(splits.get(1))) return false;
         //Check Player X BoardState
-        if(! checkPlayerBoardState(splits.get(2))) return false;
         //Check Player W comes before Player X
         if(splits.get(1).charAt(0) != 'W' || splits.get(2).charAt(0) != 'X' ) return false;
         //Check Player W Score
@@ -346,12 +345,14 @@ public class CatanDiceExtra {
                     if(!settlements.contains(loc)) return false;
                     //Not enough resources
                     if(resourceMap.getOrDefault('b',0)<1 || resourceMap.getOrDefault('l', 0) <1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1 )return  false;
+                    if(!p.hasRoadToPoint(loc)) return false;
                     break;
                 case 'T':
                     //Need a settlement to build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
                     //Not enough resources
                     if(resourceMap.getOrDefault('o', 0) <3 || resourceMap.getOrDefault('g', 0) < 2) return false;
+                    if(!p.hasRoadToPoint(loc)) return false;
                     break;
             }
         }else if(action.startsWith("trade")){
@@ -572,6 +573,43 @@ public class CatanDiceExtra {
     public static String[] generateAction(String boardState) {
         GameState g = new GameState(boardState);
         // FIXME: Task 13
+//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+//        Random r = new Random();
+//        int i = r.nextInt(0, allPossible.length-1);
+//        return allPossible[i];
+
+//        implementing a greedy algorithm for task 13
+//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
+//        ArrayList<ArrayList<String>> validPossible = new ArrayList<>();
+//        ArrayList<Integer> points = new ArrayList<>();
+//        for (String[] i : allPossible) {
+//            if (isActionSequenceValid(boardState, i)) {
+//                validPossible.add(new ArrayList<>(Arrays.asList(i)));
+//                String state = applyActionSequence(boardState, i);
+//                GameState g1 = new GameState(state);
+//                String scoreW = g1.getPlayerWScore();
+//                String scoreX = g1.getPlayerXScore();
+//                if (boardState.charAt(0) == 'W') {
+//                    points.add(Integer.parseInt(scoreW));
+//                }
+//                if (boardState.charAt(0) == 'X') {
+//                    points.add(Integer.parseInt(scoreX));
+//                }
+//            }
+//        }
+//        if (validPossible.size() == 0) {
+//            return null;
+//        }
+//        int maximum = Collections.max(points);
+//        int index = 0;
+//        for (int j = 0; j < points.size(); j++) {
+//            if (points.get(j) == maximum) {
+//                index = j;
+//            }
+//        }
+//        ArrayList<String> valid = validPossible.get(index);
+//        return valid.stream().toArray(String[]::new);
+
         String[][] allPossible = generateAllPossibleActionSequences(boardState);
         Random r = new Random();
         int i = r.nextInt(0, allPossible.length-1);
