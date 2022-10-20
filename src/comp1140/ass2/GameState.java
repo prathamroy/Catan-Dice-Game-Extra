@@ -28,12 +28,14 @@ public class GameState {
 
     private ArrayList<ArrayList<String>> allNodes = new ArrayList<>();
 
+    private ArrayList<String> players;
+
     private int numberOfDice;
     private int rollNumber;
 
     private int numberOfPlayers = 2;
 
-    private final static GameState gameState = new GameState("W00WXW00X00");
+    private static GameState gameState = new GameState("W00WXW00X00");
 
     private boolean hasBuiltInTurn =false;
     Dice d;
@@ -205,15 +207,25 @@ public class GameState {
 
     public GameState(String boardState, int numberOfPlayers){
         this.numberOfPlayers = numberOfPlayers;
-        if(numberOfPlayers == 3){
+        splits = splitBoardState(boardState);
+        w = new Player(splits.get(1), getTurn(), splits.get(3));
+        x = new Player(splits.get(2), splits.get(4));
 
+        if(numberOfPlayers == 3){
+//            y = new Player(splits.get());
+//            players = new ArrayList<>(List.of(w,x,y));
         }else if(numberOfPlayers == 4){
 
         }
+        currentPlayer =w;
+        waitingPlayer = x;
     }
 
     public static GameState getInstance() {
         return gameState;
+    }
+    public static void setInstance(String boardState){
+        gameState = new GameState(boardState);
     }
 
     public Player getW() {
@@ -243,7 +255,7 @@ public class GameState {
     public String getPlayerXState(){
         return x.toString();
     }
-    public static String getPlayerWScore(){
+    public String getPlayerWScore(){
         return splits.get(3);
     }
     public String getPlayerXScore(){
@@ -253,13 +265,26 @@ public class GameState {
         return splits;
     }
 
+    public int getNumberOfPlayers(){
+        return numberOfPlayers;
+    }
+
+    public ArrayList<String> getPlayers(){
+        return players;
+    }
+
     public boolean isRollPhase() {
         return (rollNumber <3);
     }
 
     public boolean gameIsOver(){
         updateLongestRoad();
-        return (w.getPoints() >= 10 || x.getPoints() >= 10);
+        if(numberOfPlayers == 2){
+            return (w.getPoints() >= 10 || x.getPoints() >= 10);
+        }else if(numberOfPlayers == 3){
+            return (w.getPoints() >= 10 || x.getPoints() >= 10 || y.getPoints() >=10);
+        }
+        return (w.getPoints() >= 10 || x.getPoints() >= 10 || y.getPoints() >=10 || z.getPoints() >= 10);
     }
 
     String generateTurn(){
@@ -409,14 +434,36 @@ public class GameState {
 
 
     public ArrayList<String> splitBoardState(String boardState){
+        //W00 W X Y W00 X00 Y00
+        //W00 W X Y Z W00 X00 Y00 Z00
         int lastSplit = 0;
         ArrayList<String> splits = new ArrayList<>();
-        for(int i = 0; i< boardState.length(); i++){
-            if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
-                splits.add(boardState.substring(lastSplit, i));
-                lastSplit = i;
-            }else if(i == boardState.length()-1){
-                splits.add(boardState.substring(lastSplit, i+1));
+        if(numberOfPlayers ==2){
+            for(int i = 0; i< boardState.length(); i++){
+                if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W') && i != 0){
+                    splits.add(boardState.substring(lastSplit, i));
+                    lastSplit = i;
+                }else if(i == boardState.length()-1){
+                    splits.add(boardState.substring(lastSplit, i+1));
+                }
+            }
+        }else if(numberOfPlayers == 3){
+            for(int i = 0; i< boardState.length(); i++){
+                if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W' || boardState.charAt(i) == 'Y') && i != 0){
+                    splits.add(boardState.substring(lastSplit, i));
+                    lastSplit = i;
+                }else if(i == boardState.length()-1){
+                    splits.add(boardState.substring(lastSplit, i+1));
+                }
+            }
+        }else if(numberOfPlayers ==4){
+            for(int i = 0; i< boardState.length(); i++){
+                if((boardState.charAt(i) == 'X' || boardState.charAt(i) == 'W' || boardState.charAt(i) == 'Y' || boardState.charAt(i) == 'Z') && i != 0){
+                    splits.add(boardState.substring(lastSplit, i));
+                    lastSplit = i;
+                }else if(i == boardState.length()-1){
+                    splits.add(boardState.substring(lastSplit, i+1));
+                }
             }
         }
         return splits;
@@ -455,6 +502,7 @@ public class GameState {
         }else if(numberOfDice < 6 && numberOfDice >=3){
             numberOfDice++;
         }
+
         Player oldWaitingPlayer = waitingPlayer;
         waitingPlayer = currentPlayer;
         currentPlayer = oldWaitingPlayer;

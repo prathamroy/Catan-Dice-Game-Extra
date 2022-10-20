@@ -85,7 +85,7 @@ public class GamePlay extends Group{
         this.getChildren().add(settlementsLayer);
         settlementsLayer.toFront();
 
-        Castles castles = new Castles(gameState);
+        Castles castles = new Castles();
         this.getChildren().add(castles);
         castles.toFront();
     }
