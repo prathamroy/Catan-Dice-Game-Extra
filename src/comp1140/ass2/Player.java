@@ -10,9 +10,11 @@ public class Player {
     private LinkedHashMap<Character, Integer> resources;
     private ArrayList<Building> buildings;
     private int longestRoad = 0;
+
+    private boolean longestRoadUpToDate = false;
+
     private String score;
     private String turn;
-
     private boolean hasLongestRoad = false;
     private boolean hasLargestArmy = false;
 
@@ -56,9 +58,8 @@ public class Player {
         return points;
     }
 
-
     public String getScore(){
-        String formattedPoints = (this.points >=10) ? String.valueOf(this.points) : "0" + this.points;
+        String formattedPoints = (points >=10) ? String.valueOf(this.points) : "0" + this.points;
         String longest = "";
         if(hasLargestArmy && hasLongestRoad){
             longest = "RA";
@@ -147,6 +148,9 @@ public class Player {
                buildings.add(new Building(Building.BuildingType.UKNIGHT, b.getLocation()));
            }else{
                buildings.add(b);
+           }
+           if (b.getType() == Building.BuildingType.ROAD) {
+               longestRoadUpToDate = false;
            }
         }
     }
@@ -395,13 +399,21 @@ public class Player {
         return adjMap;
     }
 
-    public int longestRoad() {
-        String playerState = toString();
-        String[] road = getRoads(playerState)[0];
-        if(road.length == 0 || road.length == 1||road.length == 2){
-            return  road.length;
+    public void updateLongestRoad() {
+        if (!longestRoadUpToDate) {
+            String playerState = toString();
+            String[] road = getRoads(playerState)[0];
+            if (road.length == 0 || road.length == 1 || road.length == 2) {
+                longestRoad = road.length;
+            } else {
+                longestRoad = longestRoadHelper(playerState);
+            }
+            longestRoadUpToDate = true;
         }
-        return longestRoadHelper(playerState);
+    }
+
+    public int getLongestRoad() {
+        return longestRoad;
     }
 
     public String getSwappableResources(){

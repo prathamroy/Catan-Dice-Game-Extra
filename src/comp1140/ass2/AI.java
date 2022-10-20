@@ -98,7 +98,8 @@ public class AI {
             }
         }
         value += player.getBuildingsOfType(Building.BuildingType.CITY).size();
-        value += player.longestRoad();
+//        player.updateLongestRoad();
+//        value += player.getLongestRoad();
         return value;
     }
 
