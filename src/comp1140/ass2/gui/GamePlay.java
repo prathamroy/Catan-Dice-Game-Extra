@@ -119,8 +119,8 @@ public class GamePlay extends Group{
             gameState.nextTurn();
             this.getChildren().clear();
             if(isAi && gameState.currentPlayer().getName() == 'X'){
-                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
-                gameState.nextTurn();
+//                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
+//                gameState.nextTurn();
             }
             makeResourceBar();
             makeBoard();
