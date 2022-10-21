@@ -287,6 +287,7 @@ public class CatanDiceExtra {
                 loc =  10 * loc + Integer.parseInt(String.valueOf(building.charAt(2)));
             }
             ArrayList<Integer> settlements = new ArrayList<>(Arrays.asList(0, 1, 2, 7, 8, 9, 10, 16,17,18,19,20,33,34,35,36,37,43,44,45,46,51,52,53));
+            ArrayList<Integer> cities = new ArrayList<>(Arrays.asList(1,7,10,17,18,19,34,35,36,43,46,52));
             switch (type){
                 case 'C':
                     boolean hasEnoughResources = false;
@@ -347,8 +348,10 @@ public class CatanDiceExtra {
                     //Not enough resources
                     if(resourceMap.getOrDefault('b',0)<1 || resourceMap.getOrDefault('l', 0) <1 || resourceMap.getOrDefault('w', 0) <1 || resourceMap.getOrDefault('g', 0) <1 )return  false;
                     if(!p.hasRoadToPoint(loc)) return false;
+                    if(p.hasBuilding(Building.BuildingType.CITY, loc)) return false;
                     break;
                 case 'T':
+                    if(!cities.contains(loc)) return false;
                     //Need a settlement to build a city
                     if(!p.hasBuilding(Building.BuildingType.SETTLEMENT, loc)) return false;
                     //Not enough resources
@@ -535,27 +538,15 @@ public class CatanDiceExtra {
      * @return array of possible action sequences.
      */
     public static String[][] generateAllPossibleActionSequences(String boardState) {
-        // FIXME: Task 12
         GameState g = new GameState(boardState);
         if (g.isStartPhase()) {
             String[][] setupActions = g.generateSetUpActionSequences();
             return setupActions;
-        }
-        else if (g.isBuildPhase()) {
-//            ArrayList<ArrayList<String>> builds = g.generateBuildActionSequences();
+        } else if (g.isBuildPhase()) {
             ArrayList<ArrayList<String>> builds = g.newGenerateBuild();
-
             String[][] output = builds.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new);
             output = Arrays.copyOf(output, output.length+1);
             output[output.length-1] = new String[]{};
-//            String[][] output = new String[builds.size()][];
-//            for (int i = 0; i < output.length; i++) {
-//                String[] b = new String[builds.get(i).size()];
-//                for (int j = 0; j < b.length; i++) {
-//                    b[j] = builds.get(i).get(j);
-//                }
-//                output[i] = b;
-//            }
 
             return output;
         }
@@ -581,45 +572,9 @@ public class CatanDiceExtra {
     public static String[] generateAction(String boardState) {
         GameState g = new GameState(boardState);
         // FIXME: Task 13
-//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
-//        Random r = new Random();
-//        int i = r.nextInt(0, allPossible.length-1);
-//        return allPossible[i];
-
-//        implementing a greedy algorithm for task 13
-//        String[][] allPossible = generateAllPossibleActionSequences(boardState);
-//        ArrayList<ArrayList<String>> validPossible = new ArrayList<>();
-//        ArrayList<Integer> points = new ArrayList<>();
-//        for (String[] i : allPossible) {
-//            if (isActionSequenceValid(boardState, i)) {
-//                validPossible.add(new ArrayList<>(Arrays.asList(i)));
-//                String state = applyActionSequence(boardState, i);
-//                GameState g1 = new GameState(state);
-//                String scoreW = g1.getPlayerWScore();
-//                String scoreX = g1.getPlayerXScore();
-//                if (boardState.charAt(0) == 'W') {
-//                    points.add(Integer.parseInt(scoreW));
-//                }
-//                if (boardState.charAt(0) == 'X') {
-//                    points.add(Integer.parseInt(scoreX));
-//                }
-//            }
-//        }
-//        if (validPossible.size() == 0) {
-//            return null;
-//        }
-//        int maximum = Collections.max(points);
-//        int index = 0;
-//        for (int j = 0; j < points.size(); j++) {
-//            if (points.get(j) == maximum) {
-//                index = j;
-//            }
-//        }
-//        ArrayList<String> valid = validPossible.get(index);
-//        return valid.stream().toArray(String[]::new);
-
         String[][] allPossible = generateAllPossibleActionSequences(boardState);
         Random r = new Random();
+        if(allPossible.length==1){return allPossible[0];}
         int i = r.nextInt(0, allPossible.length-1);
         return allPossible[i];
         // FIXME: Task 14 Implement a "smart" generateAction()

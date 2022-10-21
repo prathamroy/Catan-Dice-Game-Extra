@@ -159,7 +159,6 @@ public class ResourceTile extends Group {
         tradeText.setLayoutY(60);
         this.getChildren().add(tradeText);
         tradeText.toFront();
-        System.out.println("TRADE TEXT" + tradeText);
     }
 
     private void makeIcon(){

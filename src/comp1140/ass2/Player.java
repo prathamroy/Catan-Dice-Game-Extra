@@ -1,7 +1,5 @@
 package comp1140.ass2;
 
-import gittest.A;
-import gittest.C;
 
 import java.util.*;
 public class Player {
