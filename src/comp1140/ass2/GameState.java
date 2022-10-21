@@ -792,7 +792,7 @@ public class GameState {
     public ArrayList<ArrayList<String>> generateBuildActionSequences() {
         ArrayList<ArrayList<String>> finalActionSeqs = new ArrayList<>();
         ArrayList<ArrayList<String>> tempActionSeqs = new ArrayList<>();
-        for (String build : generateBuildPhaseActions()) {
+        for (String build : generateBuildPhaseActions(new GameState(this.toString()))) {
             ArrayList<String> b = new ArrayList<>(Collections.singleton(build));
             tempActionSeqs.add(b);
         }
@@ -827,30 +827,73 @@ public class GameState {
         GameState g = new GameState(this.toString());
         System.out.println(g.toString());
         System.out.println(actionSeq);
+        ArrayList<String> actions = new ArrayList<>();
         for (String action : actionSeq) {
-            g.applyAction(action);
+                g.applyAction(action);
         }
         System.out.println(g.toString());
 
         if (actionSeq.size() == 0) {
-            return g.generateBuildPhaseActions();
+            actions.addAll( g.generateBuildPhaseActions(g));
         } else {
             ArrayList<String> output = new ArrayList<>();
-            for (String action : g.generateBuildPhaseActions()) {
+            for (String action : g.generateBuildPhaseActions(g)) {
                 ArrayList<String> newActionSeq = new ArrayList<>(actionSeq);
                 newActionSeq.add(action);
                 if (isActionSeqNotRedundant23(newActionSeq)) {
                     output.add(action);
                 }
             };
-            return output;
+            actions.addAll(output);
         }
+        return actions;
     }
 
-    public ArrayList<String> generateBuildPhaseActions() {
-        ArrayList<String> output = new ArrayList<>(generateBuildAction());
-        output.addAll(generateSwapAction());
-        output.addAll(generateTradeAction());
+    public ArrayList<ArrayList<String>> newGenerateBuild(){
+        ArrayList<String> initialMoves = generateBuildPhaseActions(new GameState(this.toString()));
+        ArrayList<ArrayList<String>> formattedMoves = new ArrayList<>();
+        for(String initialMove : initialMoves){
+            ArrayList<String> a = new ArrayList<>(List.of(initialMove));
+            formattedMoves.add(a);
+        }
+        return generateBuildRecursion(generateBuildRecursion(formattedMoves));
+    }
+
+    public ArrayList<ArrayList<String>> generateBuildRecursion(ArrayList<ArrayList<String>> seqs){
+        boolean newMoveSeq = false;
+        ArrayList<ArrayList<String>> output = new ArrayList<>();
+        for(ArrayList<String> seq :  seqs){
+            GameState g = new GameState(this.toString());
+            //Can't use applyactionseq as it assumes turn is over
+            for(String s : seq){
+                g.applyAction(s);
+            }
+            ArrayList<String> newActions = generateBuildPhaseActions(g);
+            //No new actions, add sequence
+            if(newActions.size() == 0){
+                continue;
+            }
+            for(String newAction : newActions){
+                ArrayList<String> newSeq = new ArrayList<>(seq);
+                newSeq.add(newAction);
+                output.add(newSeq);
+            }
+            newMoveSeq = true;
+        }
+        if(!newMoveSeq){
+            return seqs;
+        }
+        ArrayList<ArrayList<String>> newOutput = new ArrayList<>(seqs);
+        newOutput.addAll(generateBuildRecursion(output));
+        return newOutput;
+    }
+
+
+    public ArrayList<String> generateBuildPhaseActions(GameState g) {
+
+        ArrayList<String> output = new ArrayList<>(generateBuildAction(g));
+        output.addAll(generateSwapAction(g));
+        output.addAll(generateTradeAction(g));
         return output;
     }
 
@@ -943,10 +986,10 @@ public class GameState {
 //        }
 //        return permuteSwap();
 //    }
-    public ArrayList<String> generateTradeAction() {
+    public ArrayList<String> generateTradeAction(GameState g) {
         ArrayList<String> actions = new ArrayList<>();
         String[] resTypes = new String[] {"b", "g", "l", "m", "o", "w"};
-        LinkedHashMap<Character, Integer> resources = this.currentPlayer.getResources();
+        LinkedHashMap<Character, Integer> resources = g.currentPlayer.getResources();
         //trade
         ArrayList<String> combs = resourceCombinations(resources);
         if (resources.get('m') == 6) {
@@ -974,52 +1017,74 @@ public class GameState {
         return actions;
     }
 
-    public ArrayList<String> generateSwapAction() {
+    public ArrayList<String> generateSwapAction(GameState g) {
         ArrayList<String> actions = new ArrayList<>();
         String[] resTypes = new String[] {"b", "g", "l", "m", "o", "w"};
-        LinkedHashMap<Character, Integer> resources = this.currentPlayer.getResources();
-        //swap
-        HashSet<String> swaps = new HashSet<>();
-        ArrayList<Building> knights = currentPlayer.getBuildingsOfType(Building.BuildingType.KNIGHT);
-        for (Building knight : knights) {
-            if (Objects.equals(getKnightType(knight), "wild")) {
-                for (String r : resTypes) {
-                    for (Character key : resources.keySet()) {
-                        if (resources.get(key) > 0) {
-                            if (!key.toString().equals(r)) {
-                                actions.add("swap" + key.toString() + r);
-                            }
+        Character[] resourceTypes = new Character[]{'b', 'g', 'l', 'm', 'o', 'w'};
+
+        LinkedHashMap<Character, Integer> resources = g.currentPlayer.getResources();
+
+        for(Building knight : g.currentPlayer.getBuildingsOfType(Building.BuildingType.UKNIGHT)){
+            if(idToKnightType(knight.getLocation()) == '?'){
+                for(Character from : resources.keySet()){
+                    if(resources.get(from) > 0){
+                        for(Character to : resourceTypes){
+                            if(from == to) continue;
+                            actions.add(new StringBuilder().append("swap").append(from).append(to).toString());
                         }
                     }
                 }
-            } else {
-                for (Character key : resources.keySet()) {
-                    if (resources.get(key) > 0) {
-                        if (!key.toString().equals(getKnightType(knight)))
-                        swaps.add("swap" + key + getKnightType(knight));
-                    }
+            }else{
+                Character to = idToKnightType(knight.getLocation());
+                for(Character from : resourceTypes){
+                    if(from ==to) continue;
+                    actions.add(new StringBuilder().append("swap").append(from).append(to).toString());
                 }
             }
         }
-        actions.addAll(swaps);
+//        //swap
+//        HashSet<String> swaps = new HashSet<>();
+//        ArrayList<Building> knights = g.currentPlayer.getBuildingsOfType(Building.BuildingType.UKNIGHT);
+//        for (Building knight : knights) {
+//            if (Objects.equals(getKnightType(knight), "wild")) {
+//                for (String r : resTypes) {
+//                    for (Character key : resources.keySet()) {
+//                        if (resources.get(key) > 0) {
+//                            if (!key.toString().equals(r)) {
+//                                actions.add("swap" + key + r);
+//                            }
+//                        }
+//                    }
+//                }
+//            } else {
+//                for (Character key : resources.keySet()) {
+//                    if (resources.get(key) > 0) {
+//                        if (!key.toString().equals(getKnightType(knight)))
+//                        swaps.add("swap" + key + getKnightType(knight));
+//                    }
+//                }
+//            }
+//        }
+//        actions.addAll(swaps);
+        System.out.println("SWAPS: " + actions);
         return actions;
     }
 
-    public ArrayList<String> generateBuildAction() {
+    public ArrayList<String> generateBuildAction(GameState g) {
         ArrayList<String> actions = new ArrayList<>();
-        LinkedHashMap<Character, Integer> resources = this.currentPlayer.getResources();
+        LinkedHashMap<Character, Integer> resources = g.currentPlayer.getResources();
 
         for (Character key : resources.keySet()) {
             if (resources.get(key) == 6) {
                 for (int i = 0; i < 4; i++) {
-                    if (!(this.currentPlayer.hasBuilding(Building.BuildingType.CASTLE, i)) & !(this.waitingPlayer.hasBuilding(Building.BuildingType.CASTLE, i))) {
+                    if (!(g.currentPlayer.hasBuilding(Building.BuildingType.CASTLE, i)) & !(g.waitingPlayer.hasBuilding(Building.BuildingType.CASTLE, i))) {
                         actions.add("buildC" + Integer.toString(i));
                         break;
                     }
                 }
             }
         }
-        ArrayList<Building> roads = currentPlayer.getBuildingsOfType(Building.BuildingType.ROAD);
+        ArrayList<Building> roads = g.currentPlayer.getBuildingsOfType(Building.BuildingType.ROAD);
         HashSet<String> usedNodes = new HashSet<>();
         for (Building road : roads) {
             if (road.getLocation() >= 10) {
@@ -1046,10 +1111,12 @@ public class GameState {
                             existsRoad[0] = r.get(1);
                             existsRoad[1] = r.get(0);
                         }
-                        if (!(currentPlayer.hasBuilding(Building.BuildingType.ROAD, Integer.parseInt(existsRoad[0]), Integer.parseInt(existsRoad[1])))) {
+                        if (!(g.currentPlayer.hasBuilding(Building.BuildingType.ROAD, Integer.parseInt(existsRoad[0]), Integer.parseInt(existsRoad[1])))) {
                             String buildRoad = "buildR" + existsRoad[0] + existsRoad[1];
-                            if (CatanDiceExtra.isActionValid(this.toString(), buildRoad)) {
-                                actions.add(buildRoad);
+                            if (CatanDiceExtra.isActionValid(g.toString(), buildRoad)) {
+                                if(!actions.contains(buildRoad)){
+                                    actions.add(buildRoad);
+                                }
                             }
                         }
                     }
@@ -1061,7 +1128,7 @@ public class GameState {
                 for (int i = 0; i <= 4; i += 2) {
                     if (allNodes.get(i).contains(usedNode)) {
                         String buildS = "buildS" + usedNode;
-                        if (CatanDiceExtra.isActionValid(this.toString(), buildS)) {
+                        if (CatanDiceExtra.isActionValid(g.toString(), buildS)) {
                             actions.add(buildS);
                         }
                     }
@@ -1069,7 +1136,7 @@ public class GameState {
                 for (int i = 7; i <= 11; i += 2) {
                     if (allNodes.get(i).contains(usedNode)) {
                         String buildS = "buildS" + usedNode;
-                        if (CatanDiceExtra.isActionValid(this.toString(), buildS)) {
+                        if (CatanDiceExtra.isActionValid(g.toString(), buildS)) {
                             actions.add(buildS);
                         }
                     }
@@ -1078,9 +1145,9 @@ public class GameState {
         }
         if (canAffordCity(resources)) {
             for (String usedNode : usedNodes) {
-                if (currentPlayer.hasBuilding(Building.BuildingType.SETTLEMENT, Integer.parseInt(usedNode))) {
+                if (g.currentPlayer.hasBuilding(Building.BuildingType.SETTLEMENT, Integer.parseInt(usedNode))) {
                     String buildT = "buildT" + usedNode;
-                    if (CatanDiceExtra.isActionValid(this.toString(), usedNode)) {
+                    if (CatanDiceExtra.isActionValid(g.toString(), usedNode)) {
                         actions.add(buildT);
                     }
                 }
@@ -1089,7 +1156,7 @@ public class GameState {
         if (canAffordKnight(resources, 1)) {
             for (String node : knightNodes) {
                 String buildK = "buildK" + node;
-                if (CatanDiceExtra.isActionValid(this.toString(), node)) {
+                if (CatanDiceExtra.isActionValid(g.toString(), node)) {
                     actions.add(buildK);
                 }
             }

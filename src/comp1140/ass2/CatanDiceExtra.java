@@ -28,6 +28,7 @@ public class CatanDiceExtra {
         //Check Player W BoardState
         if(! checkPlayerBoardState(splits.get(1))) return false;
         //Check Player X BoardState
+        if(!checkPlayerBoardState(splits.get(2))) return false;
         //Check Player W comes before Player X
         if(splits.get(1).charAt(0) != 'W' || splits.get(2).charAt(0) != 'X' ) return false;
         //Check Player W Score
@@ -537,11 +538,16 @@ public class CatanDiceExtra {
         // FIXME: Task 12
         GameState g = new GameState(boardState);
         if (g.isStartPhase()) {
-            return g.generateSetUpActionSequences();
+            String[][] setupActions = g.generateSetUpActionSequences();
+            return setupActions;
         }
         else if (g.isBuildPhase()) {
-            ArrayList<ArrayList<String>> builds = g.generateBuildActionSequences();
+//            ArrayList<ArrayList<String>> builds = g.generateBuildActionSequences();
+            ArrayList<ArrayList<String>> builds = g.newGenerateBuild();
+
             String[][] output = builds.stream().map(u -> u.toArray(new String[0])).toArray(String[][]::new);
+            output = Arrays.copyOf(output, output.length+1);
+            output[output.length-1] = new String[]{};
 //            String[][] output = new String[builds.size()][];
 //            for (int i = 0; i < output.length; i++) {
 //                String[] b = new String[builds.get(i).size()];
@@ -550,10 +556,12 @@ public class CatanDiceExtra {
 //                }
 //                output[i] = b;
 //            }
+
             return output;
         }
         else {
-            return g.generateRollActionSequences();
+            String[][] rollActions = g.generateRollActionSequences();
+            return rollActions;
         }
     }
 
