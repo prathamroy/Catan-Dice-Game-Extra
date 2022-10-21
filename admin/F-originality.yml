@@ -31,9 +31,12 @@ collaboration:
 # Add as many "url+licence+comment" entries as necessary
 # (or remove it altogether if you haven't used any external code)
 code:
-  - comment:
-    url:
-    licence:
+  - comment: nCr method in AI
+    url: https://www.geeksforgeeks.org/binomial-random-variables/
+    licence: CCBY-SA
+  - comment: code for converting ArrayList to Obj[]
+    url: https://stackoverflow.com/questions/4042434/converting-arrayliststring-to-string-in-java
+    licence: CCBY-SA
 
 # Use this to list any assets (artwork, sound, etc) that you used.
 # Provide a comment explaining your use of that asset and the URL
@@ -69,7 +72,8 @@ assets:
 signatures:
   - name: Felix O'Brien
     uid: u7490752
+  - name: Liz Yevdokimov
+    uid: u7469721
   - name: Pratham Roy
     uid: u7442650
-  - name:
-    uid:
+

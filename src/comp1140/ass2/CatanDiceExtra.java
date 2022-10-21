@@ -570,7 +570,7 @@ public class CatanDiceExtra {
      * @return array of strings representing the actions the AI will take.
      */
     public static String[] generateAction(String boardState) {
-        GameState g = new GameState(boardState);
+//        GameState g = new GameState(boardState);
         // FIXME: Task 13
         String[][] allPossible = generateAllPossibleActionSequences(boardState);
         Random r = new Random();
@@ -579,5 +579,12 @@ public class CatanDiceExtra {
         return allPossible[i];
         // FIXME: Task 14 Implement a "smart" generateAction()
 //        return AI.generateActionSeqSmart(g);
+//        AI ai = new AI(g);
+//        ArrayList<String> bestMove = ai.generateActionSeqEV();
+//        String[] bestMoveString = new String[bestMove.size()];
+//        for (int i = 0; i < bestMoveString.length; i++) {
+//            bestMoveString[i] = bestMove.get(i);
+//        }
+//        return bestMoveString;
     }
 }
