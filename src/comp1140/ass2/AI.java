@@ -171,7 +171,7 @@ public class AI {
     }
 
     public static HashMap<Integer, ArrayList<String>> bestBuildSeq(GameState g) {
-        ArrayList<ArrayList<String>> allActionSeq = g.generateBuildActionSequences();
+        ArrayList<ArrayList<String>> allActionSeq = g.newGenerateBuild();
         ArrayList<String> bestActionSeq = null;
         int bestVal = Integer.MIN_VALUE;
         int isW = 1;
