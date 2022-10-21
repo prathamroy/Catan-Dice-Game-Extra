@@ -37,7 +37,7 @@ public class StartMenu extends Group {
         playAIButton.setLayoutY(400);
         playAIButton.setOnMouseClicked(mouseEvent -> {
             //Start GamePlay
-            s.startAIGame();
+            System.out.println("AI doesn't work :(");
         });
         this.getChildren().add(playAIButton);
         Button playFromSaveButton = new Button("Play from Save");

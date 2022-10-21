@@ -5,8 +5,6 @@ of our project implements the following features:
 
  - A simple placement viewer (Task 6) 
  - A basic playable game (Task 11)
- - Playable against a basic computer opponent (Task 13)
- - Playable against a basic computer opponent (Task 14)
  - Implements interesting extensions (Task 16)
 
 additional features...

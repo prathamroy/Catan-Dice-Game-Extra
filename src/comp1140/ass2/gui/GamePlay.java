@@ -1,5 +1,6 @@
 package comp1140.ass2.gui;
 
+import comp1140.ass2.AI;
 import comp1140.ass2.GameState;
 import comp1140.ass2.SaveManager;
 import comp1140.ass2.gui.elements.*;
@@ -10,6 +11,7 @@ import javafx.scene.control.Button;
 import javafx.scene.text.Font;
 
 import java.util.List;
+import java.util.Objects;
 
 
 public class GamePlay extends Group{
@@ -115,8 +117,10 @@ public class GamePlay extends Group{
             gameState.nextTurn();
             this.getChildren().clear();
             if(isAi && gameState.currentPlayer().getName() == 'X'){
-//                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
-//                gameState.nextTurn();
+                AI ai = new AI(gameState);
+                Object[] seq =  ai.generateActionSeqEV().toArray();
+                gameState.applyActionSequence((String[]) seq);
+                gameState.nextTurn();
             }
             makeResourceBar();
             makeBoard();
