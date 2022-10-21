@@ -38,7 +38,7 @@ public class Viewer extends Application {
     void displayState(String boardState) {
         final Group roadLayer = new Group();
         final Group settlementsLayer = new Group();
-        GameState.setInstance(boardState);
+        GameState.getInstance().load(boardState, true);
         int[] columns = new int[]{3,4,5,4,3};
         double hexHeight = 80;
         int id = 0;

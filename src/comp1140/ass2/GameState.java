@@ -24,6 +24,8 @@ public class GameState {
 
     private ArrayList<String> players;
 
+    private boolean isViewer = false;
+
     private int numberOfDice;
     private int rollNumber;
 
@@ -218,8 +220,26 @@ public class GameState {
     public static GameState getInstance() {
         return gameState;
     }
-    public static void setInstance(String boardState){
-        gameState = new GameState(boardState);
+
+    public void load(String boardState, boolean isViewer){
+        this.isViewer = isViewer;
+        splits = splitBoardState(boardState);
+        numberOfDice = Integer.parseInt(String.valueOf(boardState.charAt(1)));
+        rollNumber = Integer.parseInt(String.valueOf(boardState.charAt(2)));
+
+        if(getTurn().charAt(0) == 'W'){
+            w = new Player(splits.get(1), getTurn(), splits.get(3));
+            x = new Player(splits.get(2), splits.get(4));
+            currentPlayer =w;
+            waitingPlayer = x;
+        }else{
+            w = new Player(splits.get(1), splits.get(3));
+            x = new Player(splits.get(2), getTurn(), splits.get(4));
+            currentPlayer =x;
+            waitingPlayer =w;
+        }
+
+        d = new Dice(0, numberOfDice);
     }
 
     public Player getW() {
@@ -511,6 +531,11 @@ public class GameState {
             rollNumber =1;
         }
     }
+
+    public boolean isViewer(){
+        return isViewer;
+    }
+
     public boolean isStartPhase(){
         return getTurn().charAt(1) == '0';
     }

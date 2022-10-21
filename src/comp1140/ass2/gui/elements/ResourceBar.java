@@ -36,17 +36,19 @@ public class ResourceBar extends Group{
             this.getChildren().add(tile);
             k++;
         }
-        ResourceRoller r = new ResourceRoller();
-        r.setOnMouseClicked(mouseEvent -> {
-            String action = "keep" + getSelectedResources();
-            if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
-                GameState.getInstance().applyAction(action);
-                justRolled = true;
-            }
-        });
-        this.getChildren().add(r);
-        makeTradeButton();
-        makeSwapButton();
+        if(!GameState.getInstance().isViewer()) {
+            ResourceRoller r = new ResourceRoller();
+            r.setOnMouseClicked(mouseEvent -> {
+                String action = "keep" + getSelectedResources();
+                if (CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)) {
+                    GameState.getInstance().applyAction(action);
+                    justRolled = true;
+                }
+            });
+            this.getChildren().add(r);
+            makeTradeButton();
+            makeSwapButton();
+        }
     }
 
     public void rebuild(){
@@ -61,14 +63,16 @@ public class ResourceBar extends Group{
                 if(!GameState.getInstance().isRollPhase()){
                     toRemove.add(node);
                 }else{
-                    ResourceRoller r = (ResourceRoller) node;
-                    r.setOnMouseClicked(mouseEvent -> {
-                        String action = "keep" + getSelectedResources();
-                        if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)){
-                            GameState.getInstance().applyAction(action);
-                            justRolled = true;
-                        }
-                    });
+                    if(!GameState.getInstance().isViewer()) {
+                        ResourceRoller r = (ResourceRoller) node;
+                        r.setOnMouseClicked(mouseEvent -> {
+                            String action = "keep" + getSelectedResources();
+                            if (CatanDiceExtra.isActionValid(GameState.getInstance().toString(), action)) {
+                                GameState.getInstance().applyAction(action);
+                                justRolled = true;
+                            }
+                        });
+                    }
                 }
             }
         });
@@ -76,15 +80,16 @@ public class ResourceBar extends Group{
             justRolled = false;
         }
         toRemove.forEach(node ->{this.getChildren().remove(node);});
-        makeTradeButton();
-        makeSwapButton();
+        if(!GameState.getInstance().isViewer()) {
+            makeTradeButton();
+            makeSwapButton();
+        }
     }
 
 
     private String getSelectedResources(){
         StringBuilder sb = new StringBuilder();
         for(Node n : this.getChildren()){
-            //TODO: Add check for number of resources.
             if(n instanceof ResourceTile){
                 ResourceTile t = (ResourceTile) n;
                 sb.append(t.resourceString());
@@ -104,17 +109,6 @@ public class ResourceBar extends Group{
         return sb.toString();
     }
 
-    private void getSwapResources(){
-        StringBuilder sb = new StringBuilder();
-        for(Node n : this.getChildren()){
-            if(n instanceof ResourceTile){
-                ResourceTile t = (ResourceTile) n;
-                sb.append(t.swapCharacter());
-            }
-        }
-        swapArray[0] = sb.charAt(0);
-        swapArray[1] = sb.charAt(1);
-    }
 
     public void applySwapDrop(Character c, double x, double y){
         ResourceTile tile = getNearest(x,y);
@@ -122,7 +116,6 @@ public class ResourceBar extends Group{
         String swapAction = new StringBuilder().append("swap").append(c).append(resource).toString();
         if(CatanDiceExtra.isActionValid(GameState.getInstance().toString(), swapAction)){
             GameState.getInstance().applyAction(swapAction);
-            System.out.println("VALID SWAP");
         }
         rebuild();
     }

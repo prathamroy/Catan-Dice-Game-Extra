@@ -20,7 +20,6 @@ public class Player {
         name = playerState.charAt(0);
         buildings = stringToBuildings(playerState.substring(1));
         resources = new LinkedHashMap<>();
-        System.out.println("CONSTRUCTOR 1");
     }
     Player(String playerState, int points){
         name = playerState.charAt(0);
