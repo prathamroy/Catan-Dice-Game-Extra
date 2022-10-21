@@ -12,8 +12,8 @@ declaration: >-
 contributions:
   - uid: u7490752
     contribution: 50
-  - uid:
-    contribution:
+  - uid: u7442650
+    contribution: 30
   - uid:
     contribution:
 
@@ -22,7 +22,7 @@ contributions:
 signatures:
   - name: Felix O'Brien
     uid: u7490752
-  - name:
-    uid:
+  - name: Pratham Roy
+    uid: u7442650
   - name:
     uid:
