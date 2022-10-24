@@ -8,19 +8,19 @@ declaration: >-
 # be 100 or 99 (33/33/33 is fine).  (Remove entries if you have fewer than three
 # members).  
 contributions:
-  - uid: u7490752
+  - uid: u7442650
     contribution: 33
   - uid:
     contribution:
-  - uid:
-    contribution:
+  - uid: u7469721
+    contribution: 33
 
 # Sign *your* name and uids here. (Remove entries if you have fewer
 # than three members)
 signatures:
-  - name: Felix O'Brien
-    uid: u7490752
+  - name: Pratham Roy
+    uid: u7442650
   - name:
     uid:
-  - name:
-    uid:
+  - name: Liz Yevdokimov
+    uid: u7469721
