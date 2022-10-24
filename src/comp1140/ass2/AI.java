@@ -12,7 +12,7 @@ public class AI {
 
     private GameState g;
 
-    AI(GameState g) {
+    public AI(GameState g) {
         this.g = g;
     }
 
@@ -30,32 +30,33 @@ public class AI {
 
     public ArrayList<String> generateActionSeqEV() {
         if (g.isRollPhase()) {
-            if (lastCalculated != getCurrentPlayers()) {
-                lastCalculated = getCurrentPlayers();
-                resourcesBestMove = new LinkedHashMap<>();
-                for (String resource : allResourceAllocations(6, null)) {
-                    GameState h = new GameState(g.toString());
-                    h.currentPlayer().setResources(h.currentPlayer().stringToResources(resource));
-                    resourcesBestMove.put(resource, bestBuildSeq(h));
-                }
-            }
-
-            HashMap<Integer, ArrayList<String>> c = resourcesBestMove.get(g.currentPlayer().resourcesToString());
-            int max = c.keySet().iterator().next();
-            String[] bestMove = new String[]{"keepbglmow"};
-
-            for (String[] seq : g.generateRollActionSequences()) {
-                double expectedValue = 0;
-                LinkedHashMap<String, Double> resourceChance = rollMoveOutcomes(g.currentPlayer().resourcesToString(), seq[0]);
-                for (String resource : resourceChance.keySet()) {
-                    expectedValue += resourceChance.get(resource) * resourcesBestMove.get(resource).keySet().iterator().next();
-                }
-                if (expectedValue > max) {
-                    bestMove = seq;
-                }
-            }
-
-            return new ArrayList<String>(Arrays.stream(bestMove).toList());
+            return new ArrayList<>(List.of("keep"));
+//            if (!Objects.equals(lastCalculated, getCurrentPlayers())) {
+//                lastCalculated = getCurrentPlayers();
+//                resourcesBestMove = new LinkedHashMap<>();
+//                for (String resource : allResourceAllocations(6, null)) {
+//                    GameState h = new GameState(g.toString());
+//                    h.currentPlayer().setResources(h.currentPlayer().stringToResources(resource));
+//                    resourcesBestMove.put(resource, bestBuildSeq(h));
+//                }
+//            }
+//
+//            HashMap<Integer, ArrayList<String>> c = resourcesBestMove.get(g.currentPlayer().resourcesToString());
+//            int max = c.keySet().iterator().next();
+//            String[] bestMove = new String[]{"keepbglmow"};
+//
+//            for (String[] seq : g.generateRollActionSequences()) {
+//                double expectedValue = 0;
+//                LinkedHashMap<String, Double> resourceChance = rollMoveOutcomes(g.currentPlayer().resourcesToString(), seq[0]);
+//                for (String resource : resourceChance.keySet()) {
+//                    expectedValue += resourceChance.get(resource) * resourcesBestMove.get(resource).keySet().iterator().next();
+//                }
+//                if (expectedValue > max) {
+//                    bestMove = seq;
+//                }
+//            }
+//
+//            return new ArrayList<String>(Arrays.stream(bestMove).toList());
         }
         else if (g.isBuildPhase()) {
             return resourcesBestMove.get(g.currentPlayer().resourcesToString()).values().iterator().next();

@@ -22,7 +22,6 @@ public class Road extends Rectangle {
         this.setOnMouseClicked(e -> {
             Player actingPlayer = gameState.currentPlayer();
             if(CatanDiceExtra.isActionValid(gameState.toString(), "build"+toString())){
-                System.out.println("VALID ACTION");
                 gameState.applyAction("build"+toString());
                 this.setFill(ColourManager.colourFromName(actingPlayer.getName()));
             }

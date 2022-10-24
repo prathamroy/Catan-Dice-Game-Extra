@@ -1,5 +1,7 @@
 package comp1140.ass2.gui;
 
+import comp1140.ass2.GameState;
+import comp1140.ass2.SaveManager;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
@@ -35,10 +37,19 @@ public class StartMenu extends Group {
         playAIButton.setLayoutY(400);
         playAIButton.setOnMouseClicked(mouseEvent -> {
             //Start GamePlay
-            s.startAIGame();
+            System.out.println("AI doesn't work :(");
         });
         this.getChildren().add(playAIButton);
-
-
+        Button playFromSaveButton = new Button("Play from Save");
+        playFromSaveButton.setFont(new Font(40));
+        playFromSaveButton.setMinWidth(100);
+        playFromSaveButton.setLayoutX(515);
+        playFromSaveButton.setLayoutY(500);
+        playFromSaveButton.setOnMouseClicked(mouseEvent -> {
+            //Start GamePlay
+            GameState.getInstance().load(SaveManager.loadSave(), false);
+            s.startGame();
+        });
+        this.getChildren().add(playFromSaveButton);
     }
 }

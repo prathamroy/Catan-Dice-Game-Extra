@@ -49,7 +49,6 @@ public class Castles extends Group {
                 double clickY = e.getY();
                 Player actingPlayer = gameState.currentPlayer();
                 if(CatanDiceExtra.isActionValid(gameState.toString(), "build"+toString())){
-                    System.out.println("VALID ACTION");
                     gameState.applyAction("build"+toString());
                     if (gameState.currentPlayer().getName() == 'W') {
                         this.setTint("BLUE");

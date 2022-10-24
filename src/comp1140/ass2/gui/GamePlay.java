@@ -2,17 +2,16 @@ package comp1140.ass2.gui;
 
 import comp1140.ass2.AI;
 import comp1140.ass2.GameState;
+import comp1140.ass2.SaveManager;
 import comp1140.ass2.gui.elements.*;
-import javafx.event.EventHandler;
 import javafx.scene.Group;
-import javafx.scene.Scene;
+
 import javafx.scene.control.Button;
-import javafx.scene.control.TextField;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.MouseEvent;
+
 import javafx.scene.text.Font;
 
 import java.util.List;
+import java.util.Objects;
 
 
 public class GamePlay extends Group{
@@ -27,6 +26,7 @@ public class GamePlay extends Group{
         makeBoard();
         makeResourceBar();
         makePlayerInfo();
+        makeSaveButton();
         this.isAi = isAI;
 
 
@@ -40,7 +40,6 @@ public class GamePlay extends Group{
                 gameOver();
                 return;
             }
-            System.out.println(gameState);
                 turnStatus.build();
                 r.rebuild();
             if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
@@ -55,7 +54,6 @@ public class GamePlay extends Group{
                 s.gameOver();
                 return;
             }
-            System.out.println(gameState);
             turnStatus.build();
             r.rebuild();
             if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
@@ -119,18 +117,20 @@ public class GamePlay extends Group{
             gameState.nextTurn();
             this.getChildren().clear();
             if(isAi && gameState.currentPlayer().getName() == 'X'){
-//                gameState.applyActionSequence(AI.generateActionSeqSmart(gameState));
-//                gameState.nextTurn();
+                AI ai = new AI(gameState);
+                Object[] seq =  ai.generateActionSeqEV().toArray();
+                gameState.applyActionSequence((String[]) seq);
+                gameState.nextTurn();
             }
             makeResourceBar();
             makeBoard();
             makePlayerInfo();
+            makeSaveButton();
 
             TurnStatus turnStatus = new TurnStatus();
             this.getChildren().add(turnStatus);
 
             this.setOnMouseClicked(e -> {
-                System.out.println(gameState);
                 turnStatus.build();
                 r.rebuild();
                 if(!gameState.isRollPhase() && !this.getChildren().contains(nextTurn)){
@@ -143,6 +143,15 @@ public class GamePlay extends Group{
         return nextTurn;
     }
 
+    public void makeSaveButton(){
+        Button saveButton = new Button("Save Game");
+        saveButton.setLayoutX(1100);
+        saveButton.setLayoutY(650);
+        saveButton.setOnMouseClicked(mouseEvent -> {
+            SaveManager.save(GameState.getInstance());
+        });
+        this.getChildren().add(saveButton);
+    }
 
     public void gameOver(){
         this.getChildren().clear();

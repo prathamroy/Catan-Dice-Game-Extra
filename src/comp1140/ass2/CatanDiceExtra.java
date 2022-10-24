@@ -318,6 +318,15 @@ public class CatanDiceExtra {
                     //Not a valid road
                     if(destination - loc <= 0 || destination - loc >6) return false;
                     if(isSetup){
+                        ArrayList<String> coastalRoads = new ArrayList<>(List.of(
+                                "0004", "0104", "0105", "0205", "0610", "1015",
+                                "1520", "2026", "2632", "3237", "3742", "4246", "4650",
+                                "5053", "4953", "4952", "4852", "4851", "4751", "4347",
+                                "3843", "3338", "2733", "2127", "1621", "1116", "0711",
+                                "0307", "0003"));
+
+                        //Check for coastal road.
+                        if(!coastalRoads.contains(building.substring(1))) return false;
                         for(Building road : e.getBuildingsOfType(Building.BuildingType.ROAD)){
                             //Roads too close in setup
                             if(Math.abs(road.getLocation() - loc) < 5 || Math.abs(road.getLocation() - destination) < 5) return false;
