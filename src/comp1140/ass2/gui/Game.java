@@ -15,7 +15,6 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 
 public class Game extends Application {
-    // FIXME Task 11: implement a playable game
     private final Group root = new Group();
     private static final int WINDOW_WIDTH = 1200;
     private static final int WINDOW_HEIGHT = 700;
@@ -30,12 +29,11 @@ public class Game extends Application {
         SceneManager s = new SceneManager();
         Scene scene = new Scene(s, WINDOW_WIDTH, WINDOW_HEIGHT);
         scene.setFill(Color.SANDYBROWN);
-        //TODO: REMOVE AFTER FOR PRODUCTION
-        scene.setOnKeyPressed(keyEvent -> {
-            if(keyEvent.getCode() == KeyCode.Z){
-                makeDebug(s);
-            }
-        });
+//        scene.setOnKeyPressed(keyEvent -> {
+//            if(keyEvent.getCode() == KeyCode.Z){
+//                makeDebug(s);
+//            }
+//        });
 
         stage.setScene(scene);
         stage.setTitle("Settlers of Catan");

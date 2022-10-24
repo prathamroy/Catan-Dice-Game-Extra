@@ -64,7 +64,6 @@ public class Piece extends Group {
             String action = "buildK" + ((knightId >= 10) ? knightId : "0"+knightId);
             GameState gameState = GameState.getInstance();
             if(idToKnightType() == '?'){
-                //TODO: 2 KNIGHTS IN MIDDLE SQUARE
                 if(gameState.currentPlayer().hasBuilding(Building.BuildingType.UKNIGHT, 9) || gameState.currentPlayer().hasBuilding(Building.BuildingType.KNIGHT, 9)){
                     //Build knight 10
                     action = "buildK10";
